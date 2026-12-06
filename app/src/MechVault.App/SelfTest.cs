@@ -25,12 +25,31 @@ static class SelfTest
             main.Show();
             main.Root.Background = Fake;
             main.Refresh();
-            foreach (var page in new[] { "PageHome", "PageGoals", "PageActivity", "PageTools", "PageSettings" })
+            foreach (var page in new[] { "PageHome", "PageGoals", "PageActivity", "PageTools", "PageHangar", "PageMeta", "PageSettings" })
             {
                 main.ShowPage(page);
                 await Task.Delay(700);
                 Save(main.Content as Control, Path.Combine(outDir, page.Replace("Page", "").ToLowerInvariant() + ".png"));
             }
+            main.ShowPage("PageTools");
+            main.OfItems.Text = "Fortshell, Skycracker 12, Hellfire 16"; main.OfAc.Text = "500"; main.OfPrice.Text = "2000";
+            main.SpAmount.Text = "300000";
+            main.EvNeed.Text = "5000"; main.EvHave.Text = "1200"; main.EvRate.Text = "250"; main.EvDays.Text = "10";
+            await Task.Delay(500);
+            main.OfferCard.BringIntoView();
+            await Task.Delay(300);
+            Save(main.Content as Control, Path.Combine(outDir, "offer.png"));
+            main.EventCard.BringIntoView();
+            await Task.Delay(300);
+            Save(main.Content as Control, Path.Combine(outDir, "event.png"));
+            main.ShowPage("PageHangar");
+            main.BdMech.Text = "Orion";
+            await Task.Delay(400);
+            Save(main.Content as Control, Path.Combine(outDir, "hangar2.png"));
+            main.ShowPage("PageMeta");
+            main.CoEnemy.Text = "Voidghost"; main.RkName.Text = "Gemini";
+            await Task.Delay(400);
+            Save(main.Content as Control, Path.Combine(outDir, "meta2.png"));
             app.ShowOverlay();
             await Task.Delay(800);
             if (app.Overlay?.Content is Control oc) Save(oc, Path.Combine(outDir, "overlay.png"));
@@ -85,6 +104,14 @@ static class SelfTest
         d.CleanSince = Dates.Iso(now.Date.AddDays(-6).AddHours(16));
         d.BestStreak = 6; d.FirstRun = false; d.CreatedAt = Dates.Iso(now.AddDays(-12)); d.LastReadAt = Dates.Iso(now.AddMinutes(-2));
         d.Goals = new() { Goals.New("Epic weapon ★6 lvl 7", "credits", 683000), Goals.New("Legendary mech ★6 lvl 7", "credits", 2450000), Goals.New("A-coin reserve", "acoins", 2500) };
+        d.Hangar = new()
+        {
+            new HangarItem { Name = "Fortshell", Kind = "mech", Star = 4, Lvl = 3, Watch = true },
+            new HangarItem { Name = "Orion", Kind = "mech", Star = 5, Lvl = 7 },
+            new HangarItem { Name = "Onyx", Kind = "mech" },
+            new HangarItem { Name = "Skycracker", Kind = "weapon", Star = 3, Lvl = 1, Energy = 12, Watch = true },
+            new HangarItem { Name = "Railgun", Kind = "weapon", Star = 5, Lvl = 2, Energy = 16 },
+        };
         S.Save();
         S.Store.Create("Alt");
         S.Store.Switch(S.Store.List().First(x => x.Name == "Main").Id);

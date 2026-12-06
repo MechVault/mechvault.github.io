@@ -125,7 +125,11 @@ public sealed class Mech
     }
 }
 
-public sealed record AbilityProfile(double P, double[] Ax, string? En, string? It);
+public sealed record AbilityProfile(double P, double[] Ax, string? En, string? It, double? G = null, string? UseEn = null, string? UseIt = null);
+
+public sealed record Weapon(string Name, string Rarity, string Type, double G, string? En, string? It);
+
+public sealed record ItemUse(string Name, string Kind, double Score, string Tier, double U, string Note, string Type = "", string Rarity = "");
 
 public sealed class AbilityInfo
 {
@@ -144,6 +148,9 @@ public sealed class Rating
     public double AbP;
     public AbilityInfo Ab = new();
     public int Adj;
+    public double Stat;
+    public double? G;
+    public string Use = "";
     public double Hp, HpP, En, Sp, SpP;
     public int Idx;
 }
@@ -152,6 +159,8 @@ public sealed class MechDb
 {
     public Dictionary<string, Mech> Mechs { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, AbilityProfile> Abilities { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, Weapon> Weapons { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, string> WeaponAlias { get; } = new(StringComparer.OrdinalIgnoreCase);
     readonly Dictionary<int, Dictionary<string, Rating>> _cache = new();
     readonly Env _env;
 
@@ -236,8 +245,25 @@ public sealed class MechDb
                         if (v is not JsonObject o) continue;
                         var ax = o["ax"] is JsonArray a ? a.Select(x => x is JsonValue jv && jv.TryGetValue<double>(out var d) ? d : 0).ToArray() : new double[5];
                         if (ax.Length < 5) Array.Resize(ref ax, 5);
-                        Abilities[k] = new AbilityProfile(o["p"] is JsonValue pv && pv.TryGetValue<double>(out var p) ? p : 0, ax, o["en"]?.ToString(), o["it"]?.ToString());
+                        double? g = o["g"] is JsonValue gv && gv.TryGetValue<double>(out var gd) ? gd : null;
+                        Abilities[k] = new AbilityProfile(o["p"] is JsonValue pv && pv.TryGetValue<double>(out var p) ? p : 0, ax, o["en"]?.ToString(), o["it"]?.ToString(),
+                            g, o["useEn"]?.ToString(), o["useIt"]?.ToString());
                     }
+            }
+            catch { }
+        Weapons.Clear(); WeaponAlias.Clear();
+        var wf = Path.Combine(calcDir, "weapons.json");
+        if (File.Exists(wf))
+            try
+            {
+                var wj = JsonNode.Parse(Json.ReadText(wf));
+                if (wj?["weapons"] is JsonObject ws)
+                    foreach (var (k, v) in ws)
+                        if (v is JsonObject o)
+                            Weapons[k] = new Weapon(k, o["rarity"]?.ToString() ?? "", o["type"]?.ToString() ?? "",
+                                o["g"] is JsonValue gv && gv.TryGetValue<double>(out var gd) ? gd : 0, o["en"]?.ToString(), o["it"]?.ToString());
+                if (wj?["aliases"] is JsonObject al)
+                    foreach (var (k, v) in al) if (v is not null) WeaponAlias[k] = v.ToString();
             }
             catch { }
         _cache.Clear();
@@ -263,6 +289,35 @@ public sealed class MechDb
     }
 
     static string Norm(string s) => Regex.Replace(s.ToLowerInvariant(), @"[^a-z\.]", "");
+
+    static string WNorm(string s) => Regex.Replace(Regex.Replace(s.Trim().ToLowerInvariant(), @"\s*\d+\s*$", ""), @"[^a-z]", "");
+
+    public string? FindWeapon(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return null;
+        var n = WNorm(name);
+        if (n == "") return null;
+        foreach (var (k, v) in WeaponAlias) if (WNorm(k) == n) return v;
+        foreach (var k in Weapons.Keys) if (WNorm(k) == n) return k;
+        foreach (var k in Weapons.Keys) { var kk = WNorm(k); if (kk.Length >= 4 && n.StartsWith(kk, StringComparison.Ordinal)) return k; }
+        return null;
+    }
+
+    public static double UseFactor(double score) => Math.Max(0.15, Math.Min(1.0, (score - 20) / 65.0));
+
+    public ItemUse? ItemUse(string? name)
+    {
+        var mk = Find(name);
+        if (mk is not null && Ratings(6).TryGetValue(mk, out var r))
+            return new ItemUse(mk, "mech", r.Score, r.Tier, UseFactor(r.Score), r.Use);
+        var wk = FindWeapon(name);
+        if (wk is not null && Weapons.TryGetValue(wk, out var w))
+        {
+            var note = (_env.L.Lang == "it" && !string.IsNullOrEmpty(w.It) ? w.It : w.En) ?? "";
+            return new ItemUse(wk, "weapon", w.G, TierOf(w.G), UseFactor(w.G), note, w.Type, w.Rarity);
+        }
+        return null;
+    }
 
     public static double? Seconds(string? t)
     {
@@ -324,7 +379,7 @@ public sealed class MechDb
         var tempo = up is { } u ? 0.9 + 0.2 * u : 1.0;
 
         var pp = Math.Max(20, Math.Min(70, 15 + 9 * raw * tempo));
-        return new AbilityInfo { Raw = pp * f, P = pp, Axes = axes, Uptime = up, Cd = cd, Dur = dur, Tags = tags, Est = true, Note = _env.T("Stima dalle categorie del wiki: nessun profilo rivisto per questo mech.") };
+        return new AbilityInfo { Raw = pp * f, P = pp, Axes = axes, Uptime = up, Cd = cd, Dur = dur, Tags = tags, Est = true, Note = _env.T("Stima automatica: nessun profilo rivisto per questo mech.") };
     }
 
     public double? RankPctile(string stat, int idx, double v)
@@ -390,9 +445,16 @@ public sealed class MechDb
 
             var rf = (m.Rarity ?? "").ToLowerInvariant() switch { "common" => 0.72, "uncommon" => 0.8, "rare" => 0.88, "epic" => 0.95, "legendary" => 1.0, _ => 1.0 };
             score = Math.Max(0, Math.Min(100, score * rf + adj));
+            var stat = Math.Round(Math.Round(score, 6), MidpointRounding.AwayFromZero); double? g = null; var use = "";
+            if (Abilities.TryGetValue(k, out var prof) && prof.G is { } gg)
+            {
+                g = gg; score = Math.Round(0.6 * gg + 0.4 * stat, 6);
+                use = (_env.L.Lang == "it" && !string.IsNullOrEmpty(prof.UseIt) ? prof.UseIt : prof.UseEn) ?? "";
+            }
             res[k] = new Rating
             {
-                Score = Math.Round(score), Tier = TierOf(score), AbP = abP, Ab = a, Adj = adj,
+                Score = Math.Round(score, MidpointRounding.AwayFromZero), Tier = TierOf(Math.Round(score, MidpointRounding.AwayFromZero)), AbP = abP, Ab = a, Adj = adj,
+                Stat = stat, G = g, Use = use,
                 Hp = hp.Value, HpP = hpP.Value, En = en.Value, Sp = sp.Value, SpP = spP, Idx = idx,
             };
         }

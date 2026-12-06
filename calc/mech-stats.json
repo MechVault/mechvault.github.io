@@ -4276,6 +4276,28 @@
    "abilityDuration": "",
    "abilityDamage": "",
    "abilityText": "Legendary medium Support mech (24 energy), ability Paradigm Shift. The wiki tags the ability as damage and heal but does not publish its numbers, max HP or speed yet: add them from the game with “+ Add or correct”."
+  },
+  "Fortshell": {
+   "role": "Tank",
+   "rarity": "Legendary",
+   "class": "Medium",
+   "energy": 24,
+   "hp": 261300,
+   "speed": 20.0,
+   "ability": "Vault Shield",
+   "cooldown": "15 seconds",
+   "traits": [],
+   "viability": "New in the Frosty Faire event (December 2026). Invincible for 7 s every 15 s at max rank, so it holds beacons through any burst; endgame-ready.",
+   "gearHub": null,
+   "abilityTags": [
+    "shield",
+    "invulnerability",
+    "speed boost",
+    "damage boost"
+   ],
+   "abilityDuration": "7 seconds",
+   "abilityDamage": "7 s (Shield Duration) ▪︎ +30% (Speed Boost) ▪︎ -40% (Weapon Damage while shielded, max rank) ▪︎ +30% (Weapon Damage after the shield)",
+   "abilityText": "Fortshell is a Legendary medium Tank (24 energy). Vault Shield makes it invincible on all sides: no damage from weapons or abilities, but its own weapon damage drops by 80% (40% at max rank). From rank 5 the activation adds +30% speed and removes status effects; from rank 6 it gains +30% weapon damage while the ability recharges."
   }
  },
  "ranksColumns": [

@@ -55,7 +55,7 @@ public sealed class MacPlatform : IGamePlatform
 
     public GameHandle? FindGame(string pattern) => GamePlatform.FindByProcessName(pattern, false);
 
-    public async Task<Dictionary<string, double>> ReadBalances(GameHandle g)
+    public async Task<Dictionary<string, AmountRead>> ReadBalances(GameHandle g)
     {
         if (!CanRead) return new();
         var dir = Path.Combine(Path.GetTempPath(), "mechvault-read");

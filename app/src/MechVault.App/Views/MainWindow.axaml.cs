@@ -29,6 +29,7 @@ public partial class MainWindow : Window
         SetupChrome();
         ApplyGlass(this, Root, Sheen, S.LiquidGlass);
         WireNav();
+        WireNewTools();
         WireHome();
         WireGoals();
         WireTools();
@@ -111,8 +112,10 @@ public partial class MainWindow : Window
         PageGoals.IsVisible = name == "PageGoals";
         PageActivity.IsVisible = name == "PageActivity";
         PageTools.IsVisible = name == "PageTools";
+        PageHangar.IsVisible = name == "PageHangar";
+        PageMeta.IsVisible = name == "PageMeta";
         PageSettings.IsVisible = name == "PageSettings";
-        var nav = name switch { "PageGoals" => NavGoals, "PageActivity" => NavActivity, "PageTools" => NavTools, "PageSettings" => NavSettings, _ => NavHome };
+        var nav = name switch { "PageGoals" => NavGoals, "PageActivity" => NavActivity, "PageTools" => NavTools, "PageHangar" => NavHangar, "PageMeta" => NavMeta, "PageSettings" => NavSettings, _ => NavHome };
         nav.IsChecked = true;
         if (name == "PageHome") Dispatcher.UIThread.Post(() => { DrawSpark(SparkCred); DrawSpark(SparkAc); }, DispatcherPriority.Loaded);
     }
@@ -128,6 +131,7 @@ public partial class MainWindow : Window
             RenderActivity();
             RenderSettings();
             RenderTools();
+            RenderNewTools();
             UpdateStatus();
         }
         catch (Exception ex) { S.Log($"Refresh: {ex}"); }
@@ -731,7 +735,7 @@ public partial class MainWindow : Window
                     var tb = new TextBox { Classes = { "small" }, Margin = new Thickness(8, 0, 0, 0) };
                     var v = f == 'c' ? e?.C : f == 'b' ? e?.B : e?.A;
                     if (v is { } vv) tb.Text = E.Fmt(vv);
-                    if (fromWiki) { tb.Foreground = B("#B8FFFFFF"); ToolTip.SetTip(tb, T("Dal Mech Arena Wiki: correggilo se nel gioco è diverso.")); }
+                    if (fromWiki) { tb.Foreground = B("#B8FFFFFF"); ToolTip.SetTip(tb, T("Valore predefinito: correggilo se nel gioco è diverso.")); }
                     var ff = f;
                     tb.TextChanged += (_, _) =>
                     {
@@ -856,6 +860,7 @@ public partial class MainWindow : Window
         KindWeapon = CrKW.IsChecked == true, Rarity = Checked(CrRarities) ?? "legendary", Energy = int.TryParse(Checked(CrEnergies), out var en) ? en : 16,
         PS = CrPS.Text ?? "", PL = CrPL.Text ?? "", DS = CrDS.Text ?? "", DL = CrDL.Text ?? "",
         Prizes = CrPrizes.Children.OfType<Grid>().Select(g => (CratePrize)g.Tag!).ToList(),
+        Hangar = S.D.Hangar,
     };
 
     void UpdateCrate()
@@ -939,8 +944,8 @@ public partial class MainWindow : Window
     public void SetWikiStatus(string text) => MsSource.Text = text;
 
     static string WikiSourceText() => File.Exists(S.Paths.WikiCache)
-        ? T("Dati dal Mech Arena Wiki, aggiornati il {0}.", File.GetLastWriteTime(S.Paths.WikiCache).ToString("d MMM yyyy HH:mm", E.C))
-        : T("Dati inclusi nell'app (Mech Arena Wiki). Premi Aggiorna per scaricare la versione più recente.");
+        ? T("Dati aggiornati il {0}.", File.GetLastWriteTime(S.Paths.WikiCache).ToString("d MMM yyyy HH:mm", E.C))
+        : T("Dati inclusi nell'app. Premi Aggiorna per scaricare la versione più recente.");
 
     void ShowMech(string k)
     {
@@ -954,6 +959,8 @@ public partial class MainWindow : Window
         MsTag.Text = $"{S.Mechs.WW(m.Role)} · {S.Mechs.WW(m.Rarity)} · {S.Mechs.WW(m.Class)}";
         MsVerdict.Text = m.Hp is { } hp0 && hp0 != 0 ? pr.Summary : T("Dati incompleti: premi «+ Aggiungi o correggi» e scrivili come li vedi nel gioco.");
         if (m.Custom) MsTag.Text += " · " + T("dati tuoi");
+        if (S.Mechs.Ratings(6).TryGetValue(k, out var r6) && r6.G is { } g6)
+            MsVerdict.Text += "\n" + T("Valore in partita {0}/100 · statistiche {1}/100. {2}", g6, r6.Stat, r6.Use);
         MsBars.Children.Clear();
         var idx = _msRank;
         S.Mechs.Ratings(idx).TryGetValue(k, out var r);
@@ -998,7 +1005,7 @@ public partial class MainWindow : Window
         var ghTxt = gh?.Amount is { } ga && ga != 0 ? T("Gear Hub: {0} {1}", E.Fmt(ga), E.CurName(gh.Currency)) : gh?.Currency == "money" ? T("Gear Hub: solo a pagamento") : "";
         if (ghTxt != "") MsAbility.Text += "\n" + ghTxt;
         MsAbilityText.Text = m.AbilityText ?? "";
-        MsWiki.Text = !string.IsNullOrEmpty(m.Viability) ? T("Dal wiki: ") + "“" + m.Viability + "”" : "";
+        MsWiki.Text = !string.IsNullOrEmpty(m.Viability) ? "“" + m.Viability + "”" : "";
     }
 
     void BuildRankPills()
@@ -1052,7 +1059,7 @@ public partial class MainWindow : Window
             }
             rr++;
         }
-        var note = T("Fonte: {0}. ★N = rango N livello 1, Max = ★6 livello 7.", string.IsNullOrEmpty(m.RanksSource) ? "Mech Arena Wiki" : m.RanksSource);
+        var note = T("★N = rango N livello 1, Max = ★6 livello 7.");
         var hpRow = m.RankRow("HP");
         if (hpRow is not null && m.Hp is { } mh && mh != 0 && hpRow.Length > 6 && hpRow[6] is { } h6 && h6 != 0 && Math.Abs(h6 - mh) / mh > 0.02)
             note += " " + T("Attenzione: le fonti non concordano sugli HP massimi ({0} contro {1}).", E.Fmt(mh), E.Fmt(h6));
@@ -1252,8 +1259,8 @@ public partial class MainWindow : Window
         var r = await S.Platform.ReadBalances(p);
         if (r.Count == 0) { lbl.Text = T("Barra delle valute non visibile: vai nell'hangar (non in battaglia) e riprova."); lbl.Foreground = B("#FFE98A"); return; }
         var parts = new List<string>();
-        if (r.TryGetValue("credits", out var c)) parts.Add($"{T("crediti")} {E.Fmt(c)}");
-        if (r.TryGetValue("acoins", out var a)) parts.Add($"A-coin {E.Fmt(a)}");
+        if (r.TryGetValue("credits", out var c)) parts.Add($"{T("crediti")} {E.Fmt(c.V)}");
+        if (r.TryGetValue("acoins", out var a)) parts.Add($"A-coin {E.Fmt(a.V)}");
         lbl.Text = T("Letto: ") + string.Join(" · ", parts); lbl.Foreground = B("#8CF0A8");
     }
 }

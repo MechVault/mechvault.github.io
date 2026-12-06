@@ -28,11 +28,12 @@ public sealed class CrateInput
     public string DS { get; set; } = "5";
     public string DL { get; set; } = "1";
     public List<CratePrize> Prizes { get; set; } = new();
+    public List<HangarItem> Hangar { get; set; } = new();
 }
 
 public enum Verdict { Neutral, Scam, Good, Warn }
 
-public sealed record CrateResult(string Verdict, Verdict Kind, List<string> Lines)
+public sealed record CrateResult(string Verdict, Verdict Kind, List<string> Lines, double? Expected = null)
 {
     public string StatsText => string.Join("\n", Lines.Select(l => "• " + l));
 }
@@ -118,6 +119,7 @@ public sealed class CrateAnalyzer
         var rc = _stats.GetRate("credits").V; var rx = _stats.GetRate(cur).V;
         var lines = new List<string>();
         var verdict = ""; var kind = Verdict.Neutral;
+        double? expected = null;
         if (spin is null || spin <= 0) return new CrateResult(T("Scrivi il costo di uno spin."), Verdict.Neutral, new());
         var sp = spin.Value;
         if (pityAmt > 0) pity = (int)Math.Ceiling(pityAmt / sp);
@@ -156,12 +158,24 @@ public sealed class CrateAnalyzer
             }
             if (dDays is not null) lines.Add(T("Via diretta: {0} {2} = ~{1} di grind.", _env.Fmt(direct!.Value), _env.EtaFine(dDays.Value), _env.CurName(dCur)));
         }
+        var use = _mechs.ItemUse(i.Name);
+        var tk = new Toolkit(_env, _mechs, _costs);
+        if (use is not null && i.Hangar.Count > 0 && tk.Owns(i.Hangar, i.Name))
+        {
+            use = use with { U = 0 };
+            lines.Add(T("{0} ce l'hai già nel tuo hangar: è un doppione e non vale niente.", use.Name));
+        }
+        if (use is not null && beCost is not null)
+        {
+            beCost *= use.U;
+            lines.Add(T("Valore d'uso: {0} è fascia {1} ({2}/100), quindi conta per il {3} del suo prezzo. Un premio che non useresti davvero vale meno di quanto costa.", use.Name, use.Tier, use.Score, _env.Pct(use.U)));
+        }
         if (beCost is not null) beSpins = Math.Floor(beCost.Value / sp);
 
         if (p is { } pp)
         {
             var E = pity > 0 ? (1 - Math.Pow(1 - pp, pity)) / pp : 1 / pp;
-            var expCost = E * sp;
+            var expCost = E * sp; expected = expCost;
             var expTxt = rx > 0 ? T(" (~{0} di grind)", _env.EtaFine(expCost / rx)) : "";
             lines.Add(T("In media servono {0} spin = {1} {2}{3}.", Math.Round(E, 1).ToString("0.#", _env.C), _env.Fmt(expCost), cn, expTxt));
             var s50 = SpinsFor(pp, 0.5, pity); var s90 = SpinsFor(pp, 0.9, pity);
@@ -214,7 +228,9 @@ public sealed class CrateAnalyzer
             var r = o.Cur == "credits" ? rc : ra;
             var op = Num.ParsePct(o.P); var price = Num.ParseAmount(o.Price);
             if (op is null || !(price > 0) || r <= 0) { skipped++; continue; }
-            others.Add((o.Name.Trim(), op.Value, price!.Value / r));
+            var ou = _mechs.ItemUse(o.Name);
+            var uf = i.Hangar.Count > 0 && tk.Owns(i.Hangar, o.Name) ? 0.0 : ou?.U ?? 1.0;
+            others.Add((o.Name.Trim(), op.Value, price!.Value / r * uf));
         }
         if (others.Count > 0 && rx > 0)
         {
@@ -259,6 +275,12 @@ public sealed class CrateAnalyzer
                 if (rt.Tier is "C" or "D") lines.Add(T("Attenzione: {0} è un mech debole (fascia {1}). Anche se il prezzo conviene, valuta se lo useresti davvero.", mk, rt.Tier));
             }
             else lines.Add(T("{0}: {1}. Dettagli in «Scheda mech».", mk, pr.Summary));
+            if (_mechs.Ratings(6).TryGetValue(mk, out var rtu) && rtu.Use != "") lines.Add(T("In partita: {0}", rtu.Use));
+        }
+        else if (use is { Kind: "weapon" })
+        {
+            lines.Add(T("{0} ({1}, {2}): fascia {3} ({4}/100) · {5}", use.Name, _mechs.WW(use.Rarity), use.Type, use.Tier, use.Score, use.Note));
+            if (use.Tier is "C" or "D") lines.Add(T("Attenzione: {0} è un'arma debole (fascia {1}). Anche se il prezzo conviene, valuta se la useresti davvero.", use.Name, use.Tier));
         }
         if (beSpins is { } b2 && b2 >= 1)
             lines.Add(T("Budget massimo sensato: {0} {1} ({2} spin). Oltre, la via diretta costa meno.", _env.Fmt(b2 * sp), cn, b2));
@@ -287,7 +309,7 @@ public sealed class CrateAnalyzer
             verdict = T("Controlla i dati: qualcosa non torna."); kind = Verdict.Warn;
             lines = warn.Concat(lines).ToList();
         }
-        return new CrateResult(verdict, kind, lines);
+        return new CrateResult(verdict, kind, lines, expected);
     }
 }
 

@@ -19,6 +19,7 @@ public sealed class AppPaths
     public string WikiCache => Path.Combine(Data, "wiki-mechs.json");
     public string MechCustom => Path.Combine(Data, "mech-miei.json");
     public string LogFile => Path.Combine(Data, "errori.log");
+    public string Reader => Path.Combine(Data, "reader.json");
     public string Legacy => Path.Combine(Data, "data.json");
     public string OldIndex => Path.Combine(Data, "accounts.json");
 

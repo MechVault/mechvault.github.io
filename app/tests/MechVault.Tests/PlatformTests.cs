@@ -46,11 +46,60 @@ public class PlatformTests
     [Fact]
     public async Task ReadUsesOcrAndParses()
     {
+        BalanceReader.Guard = new ReadGuard(null);
         var calls = 0;
         var res = await BalanceReader.Read(Frame(), _ => { calls++; return Task.FromResult(calls == 1 ? "garbage" : "1,047,092"); });
-        Assert.Equal(1047092, res["credits"]);
+        Assert.Equal(1047092, res["credits"].V);
+        Assert.True(res["credits"].Strong);
         Assert.False(res.ContainsKey("acoins"));
-        Assert.Equal(2, calls);
+        Assert.Equal(3, calls);
+
+        var again = await BalanceReader.Read(Frame(), _ => { calls++; return Task.FromResult("9"); });
+        Assert.Equal(1047092, again["credits"].V);
+        Assert.Equal(3, calls);
+    }
+
+    [Fact]
+    public async Task ReadDisagreeingScalesIsDiscarded()
+    {
+        BalanceReader.Guard = new ReadGuard(null);
+        var calls = 0;
+        var res = await BalanceReader.Read(Frame(), _ => { calls++; return Task.FromResult(calls switch { 1 => "1,047,092", 2 => "1,947,092", _ => "7,092" }); });
+        Assert.False(res.ContainsKey("credits"));
+        BalanceReader.Guard = new ReadGuard(null);
+        calls = 0;
+        res = await BalanceReader.Read(Frame(), _ => { calls++; return Task.FromResult(calls == 2 ? "1,047,092" : ""); });
+        Assert.False(res["credits"].Strong);
+    }
+
+    [Fact]
+    public void GuardRejectsCurrencyOutsideLearnedSlot()
+    {
+        var f = Frame();
+        var hit = BalanceReader.FindAmount(f, 172, 206)!;
+        var g = new ReadGuard(null);
+        Assert.True(g.Accept("credits", hit, f.W, f.H));
+        for (var i = 0; i < 3; i++) g.Learn("credits", hit, f.W, f.H);
+        Assert.True(g.Accept("credits", hit, f.W, f.H));
+        var moved = hit with { IconX = hit.IconX + 0.05 };
+        Assert.False(g.Accept("credits", moved, f.W, f.H));
+        var other = hit with { HueMean = hit.HueMean + 25 };
+        Assert.False(g.Accept("credits", other, f.W, f.H));
+        Assert.True(g.Accept("credits", moved, f.W + 1, f.H));
+    }
+
+    [Fact]
+    public void PrepTrimsIconSliverAtLeftEdge()
+    {
+        var f = Frame();
+        var r = BalanceReader.FindAmountRect(f, 172, 206);
+        for (var y = r.Y; y < r.Y + r.H; y++)
+        {
+            var i = y * f.Stride + r.X * 4;
+            f.Bgra[i] = 255; f.Bgra[i + 1] = 255; f.Bgra[i + 2] = 255;
+        }
+        var prep = BalanceReader.PrepForOcr(f, r, 2);
+        for (var y = 24; y < 24 + r.H * 2; y++) Assert.Equal(255, prep.Bgra[y * prep.Stride + 24 * 4]);
     }
 
     [Fact]

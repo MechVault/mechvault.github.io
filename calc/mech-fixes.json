@@ -10,21 +10,21 @@
    "energy": 24,
    "hp": 232900,
    "speed": 23,
-   "cooldown": "14 seconds",
-   "abilityDuration": "7 seconds",
-   "abilityDamage": "50 meters (Beam Range) ▪︎ 485-4,604 (Damage) ▪︎ -30% (Speed Reduction) ▪︎ 320-3,070 (Healing Self) ▪︎ 650-6,130 (Healing Allies)",
+   "cooldown": "12 seconds",
+   "abilityDuration": "4 seconds",
+   "abilityDamage": "50 meters (Beam Range) ▪︎ 824-7,827 (Damage) ▪︎ -30% (Speed Reduction) ▪︎ 960-9,210 (Healing Self) ▪︎ 1,950-18,390 (Healing Allies)",
    "ranks": {
     "Energy": [6, 8, 12, 16, 18, 20, 24],
     "HP": [12300, 37900, 66000, 102100, 133200, 171600, 232900],
     "Speed": [23, 23, 23, 23, 23, 23, 23],
     "Power": [79, 167, 290, 448, 584, 753, 1022],
-    "Ability Cooldown": [14, 14, 14, 14, 14, 14, 14],
-    "Ability Duration": [7, 7, 7, 7, 7, 7, 7],
-    "Paradigm Shift Damage": [485, 750, 1305, 2017, 2632, 3391, 4604],
-    "Healing Self": [320, 500, 870, 1340, 1750, 2260, 3070],
-    "Healing Allies": [650, 1000, 1740, 2690, 3510, 4520, 6130]
+    "Ability Cooldown": [12, 12, 12, 12, 12, 12, 12],
+    "Ability Duration": [4, 4, 4, 4, 4, 4, 4],
+    "Paradigm Shift Damage": [824, 1275, 2218, 3429, 4474, 5765, 7827],
+    "Healing Self": [960, 1500, 2610, 4020, 5250, 6780, 9210],
+    "Healing Allies": [1950, 3000, 5220, 8070, 10530, 13560, 18390]
    },
-   "ranksSource": "Mech Arena (in game, Gear Hub)"
+   "ranksSource": "Mech Arena (in game, Gear Hub); ability values scaled by the official Rebalance 7th Wave (Dec 2026)"
   },
   "Dreadnought": {
    "energy": 32,
@@ -170,6 +170,32 @@
     "Ability Damage": [2202, 4125, 5218, 6555, 8187, 10171, 11797]
    },
    "ranksSource": "Mech Arena (in game, Gear Hub)"
+  },
+  "Onyx": {
+   "abilityDamage": "4 (Magazine, shoots as 1 projectile) ▪︎ 0-100 meters (Optimal Range) ▪︎ 7 meters (Radius) ▪︎ 2,100-90,085 (Damage) ▪︎ up to x1.8 vs targets under 20% HP ▪︎ 2 s (EMP)",
+   "abilityTags": ["damage", "weapon system", "emp"],
+   "rebalance": "Rebalance 7th Wave: ability damage +29%, 2 s EMP, bonus damage up to x1.8 on low-HP targets"
+  },
+  "Scorpius": {
+   "cooldown": "10 seconds",
+   "abilityDamage": "2 (Charges) ▪︎ 90 meters (Range) ▪︎ x4 damage to Personal and Mod Shields",
+   "abilityTags": ["damage", "weapon system", "shield breaker"],
+   "rebalance": "Rebalance 7th Wave: 2 charges, ability damage x5, x4 vs shields, range 75 to 90 m, cooldown 7 to 10 s"
+  },
+  "Outlaw": {
+   "abilityDamage": "60 meters (Range) ▪︎ 5 meters (Radius)",
+   "rebalance": "Rebalance 7th Wave: ability range 100 to 60 m"
+  },
+  "Fortshell": {
+   "ranks": {
+    "Energy": [null, null, null, null, null, null, 24],
+    "HP": [null, null, null, null, null, null, 261300],
+    "Speed": [20, 20, 20, 20, 20, 20, 20],
+    "Power": [null, null, null, null, null, null, 1056],
+    "Ability Cooldown": [15, 15, 15, 15, 15, 15, 15],
+    "Shield Duration": [7, 7, 7, 7, 7, 7, 7]
+   },
+   "ranksSource": "Max rank from the Fortshell Onslaught event page (Dec 2026); lower ranks still to be read in game"
   }
  }
 }

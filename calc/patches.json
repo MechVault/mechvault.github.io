@@ -1,0 +1,20 @@
+{
+ "format": "mechvault-patches",
+ "version": 1,
+ "note": "Balance changes and releases, newest first. Source: official Mech Arena announcements on forum.plarium.com. dir = buff, nerf, change or new.",
+ "patches": [
+  { "id": "frosty-faire-2026", "date": "2026-12-04", "en": "Frosty Faire: new mech Fortshell and new weapon Skycracker", "it": "Frosty Faire: nuovo mech Fortshell e nuova arma Skycracker", "changes": [
+    { "name": "Fortshell", "kind": "mech", "dir": "new", "en": "New Legendary tank: Vault Shield makes it invincible for 7 s (15 s cooldown at max rank).", "it": "Nuovo tank leggendario: Vault Shield lo rende invincibile per 7 s (ricarica 15 s al massimo)." },
+    { "name": "Skycracker", "kind": "weapon", "dir": "new", "en": "New Legendary missile with fragment splash damage.", "it": "Nuovo missile leggendario con danno ad area a frammenti." }
+  ] },
+  { "id": "rebalance-7", "date": "2026-12-03", "en": "Rebalance: 7th Wave", "it": "Rebalance: 7ª ondata", "url": "https://forum.plarium.com/mech-arena/854_news/43856_---rebalance-7th-wave/", "changes": [
+    { "name": "Onyx", "kind": "mech", "dir": "buff", "en": "Ability damage +29%, 2 s EMP, up to x1.8 damage on targets under 20% HP.", "it": "Danno abilità +29%, EMP di 2 s, fino a x1,8 danno sui bersagli sotto il 20% di HP." },
+    { "name": "Scorpius", "kind": "mech", "dir": "buff", "en": "2 charges, ability damage x5, x4 vs shields, range 75 to 90 m, cooldown 7 to 10 s.", "it": "2 cariche, danno abilità x5, x4 contro gli scudi, gittata da 75 a 90 m, ricarica da 7 a 10 s." },
+    { "name": "Biform", "kind": "mech", "dir": "buff", "en": "Healing x3, ability damage +70%, cooldown 14 to 12 s, shorter duration.", "it": "Cure x3, danno abilità +70%, ricarica da 14 a 12 s, durata più corta." },
+    { "name": "Outlaw", "kind": "mech", "dir": "nerf", "en": "Ability range 100 to 60 m.", "it": "Gittata dell'abilità da 100 a 60 m." },
+    { "name": "Blast RPG", "kind": "weapon", "dir": "buff", "en": "Damage per shot +19.8% and a 2 s Weaken.", "it": "Danno a colpo +19,8% e Indebolimento di 2 s." },
+    { "name": "Chain Gun", "kind": "weapon", "dir": "buff", "en": "Damage x2; kills and assists halve the reload.", "it": "Danno x2; uccisioni e assist dimezzano la ricarica." },
+    { "name": "Gemini", "kind": "weapon", "dir": "nerf", "en": "Reload 6 to 8 s.", "it": "Ricarica da 6 a 8 s." }
+  ] }
+ ]
+}

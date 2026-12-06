@@ -99,7 +99,7 @@ static class Probe
             {
                 var sw = System.Diagnostics.Stopwatch.StartNew();
                 var r = pl.ReadBalances(g).GetAwaiter().GetResult();
-                lines.Add($"read in {sw.ElapsedMilliseconds} ms: " + (r.Count == 0 ? "currency bar not visible" : string.Join(" ", r.Select(p => $"{p.Key}={p.Value}"))));
+                lines.Add($"read in {sw.ElapsedMilliseconds} ms: " + (r.Count == 0 ? "currency bar not visible" : string.Join(" ", r.Select(p => $"{p.Key}={p.Value.V}{(p.Value.Strong ? "" : "?")}"))));
 #if WINDOWS
                 if (outFile is not null && pl is Platform.WindowsPlatform wp)
                     lines.AddRange(wp.Diagnose(g, Path.Combine(Path.GetDirectoryName(Path.GetFullPath(outFile))!, "probe")).GetAwaiter().GetResult());

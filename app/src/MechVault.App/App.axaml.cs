@@ -131,10 +131,22 @@ public partial class App : Application, IBalanceHost
                 if (r.Count > 0)
                 {
                     S.D.LastReadAt = Dates.Iso(DateTime.Now);
+                    if (r.TryGetValue("credits", out var rc) && r.TryGetValue("acoins", out var ra) && S.D.InitCredits && S.D.InitAcoins &&
+                        rc.V == S.D.Credits && ra.V == S.D.Acoins)
+                    {
+                        BalanceReader.Guard.Learn("credits", rc.Hit, rc.W, rc.H);
+                        BalanceReader.Guard.Learn("acoins", ra.Hit, ra.W, ra.H);
+                    }
                     foreach (var c in new[] { "credits", "acoins" })
-                        if (r.TryGetValue(c, out var v) && !_inDialog) await S.Engine.ProcessRead(c, v);
+                        if (r.TryGetValue(c, out var v) && !_inDialog)
+                        {
+                            if (!(S.D.IsInit(c) && v.V == S.D.Balance(c))) BalanceReader.Guard.Fast = Math.Max(BalanceReader.Guard.Fast, 3);
+                            await S.Engine.ProcessRead(c, v.V, v.Strong);
+                        }
                 }
             }
+            if (BalanceReader.Guard.Fast > 0) { BalanceReader.Guard.Fast--; _watch.Interval = TimeSpan.FromSeconds(1); }
+            else _watch.Interval = TimeSpan.FromSeconds(3);
             if (++_tick % 10 == 0) Main.UpdateStatus();
         }
         catch (Exception ex) { S.Log($"Sorveglianza: {ex.Message}"); }

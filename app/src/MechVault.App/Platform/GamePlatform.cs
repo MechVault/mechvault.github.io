@@ -20,7 +20,7 @@ public interface IGamePlatform
 
     GameHandle? FindGame(string pattern);
 
-        Task<Dictionary<string, double>> ReadBalances(GameHandle g);
+        Task<Dictionary<string, AmountRead>> ReadBalances(GameHandle g);
 }
 
 public static class GamePlatform
@@ -98,5 +98,5 @@ public sealed class ManualOnly : IGamePlatform
     public bool CanRequestPermission => false;
     public void RequestPermission() { }
     public GameHandle? FindGame(string pattern) => GamePlatform.FindByProcessName(pattern, false);
-    public Task<Dictionary<string, double>> ReadBalances(GameHandle g) => Task.FromResult(new Dictionary<string, double>());
+    public Task<Dictionary<string, AmountRead>> ReadBalances(GameHandle g) => Task.FromResult(new Dictionary<string, AmountRead>());
 }

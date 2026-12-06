@@ -64,7 +64,7 @@ public sealed class LinuxPlatform : IGamePlatform
         return new GameHandle(main.Pid, main.Name, win);
     }
 
-    public async Task<Dictionary<string, double>> ReadBalances(GameHandle g)
+    public async Task<Dictionary<string, AmountRead>> ReadBalances(GameHandle g)
     {
         if (!CanRead || g.Window == 0) return new();
         Pixels? shot;

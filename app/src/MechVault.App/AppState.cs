@@ -7,7 +7,7 @@ public sealed class AppState
 {
     public static AppState I { get; private set; } = null!;
 
-    public const string Version = "2.0.1";
+    public const string Version = "2.1.0";
 
     public AppPaths Paths { get; }
     public Env Env { get; }
@@ -17,6 +17,7 @@ public sealed class AppState
     public BalanceEngine Engine { get; }
     public CostTable Costs { get; } = new();
     public MechDb Mechs { get; }
+    public Toolkit Tools { get; }
     public IGamePlatform Platform { get; }
     public bool LiquidGlass { get; }
     public bool SelfTest { get; }
@@ -33,6 +34,7 @@ public sealed class AppState
     AppState(IBalanceHost host)
     {
         Paths = AppPaths.Default();
+        BalanceReader.Guard = new ReadGuard(Paths.Reader);
         SelfTest = Environment.GetEnvironmentVariable("MECHVAULT_SELFTEST") is { Length: > 0 };
         var lang = "en";
         var envLang = Environment.GetEnvironmentVariable("MECHVAULT_LANG");
@@ -47,6 +49,8 @@ public sealed class AppState
         Mechs = new MechDb(Env);
         Costs.Load(Paths.CalcDir, Paths.Costs);
         Mechs.Load(Paths.CalcDir, Paths.WikiCache, Paths.MechCustom);
+        Tools = new Toolkit(Env, Mechs, Costs);
+        Tools.LoadPatches(Paths.CalcDir);
         Platform = GamePlatform.Create(Paths);
     }
 

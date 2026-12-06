@@ -19,8 +19,7 @@ public sealed class BalanceEngine
     public AccountData D { get; private set; }
     public Stats Stats { get; private set; }
 
-    sealed class Pending { public double V; public int N; }
-    readonly Dictionary<string, Pending?> _pend = new() { ["credits"] = null, ["acoins"] = null };
+    readonly Dictionary<string, List<(double V, int Wt)>?> _pend = new() { ["credits"] = null, ["acoins"] = null };
     readonly Dictionary<string, double?> _ignore = new() { ["credits"] = null, ["acoins"] = null };
 
     public bool InDialog { get; private set; }
@@ -48,7 +47,7 @@ public sealed class BalanceEngine
 
         public static double Cap(string cur) => cur == "credits" ? 500000000 : 5000000;
 
-        public async Task ProcessRead(string cur, double v)
+        public async Task ProcessRead(string cur, double v, bool strong = true)
     {
         if (v < 0 || v > Cap(cur)) return;
         if (_ignore[cur] is { } ig)
@@ -57,13 +56,13 @@ public sealed class BalanceEngine
             _ignore[cur] = null;
         }
         if (D.IsInit(cur) && v == D.Balance(cur)) { _pend[cur] = null; return; }
-        var p = _pend[cur];
-        if (p is not null && p.V == v) p.N++;
-        else { p = new Pending { V = v, N = 1 }; _pend[cur] = p; }
-        var need = D.IsInit(cur) && v < D.Balance(cur) ? 3 : 2;
-
-        if (D.IsInit(cur) && v - D.Balance(cur) > Math.Max(3 * D.Balance(cur), cur == "credits" ? 100000 : 1000)) need = 6;
-        if (p.N >= need) { _pend[cur] = null; await Commit(cur, v, "auto"); }
+        var w = _pend[cur] ??= new();
+        w.Add((v, strong ? 2 : 1));
+        while (w.Count > 8) w.RemoveAt(0);
+        var sum = w.Where(e => e.V == v).Sum(e => e.Wt);
+        var need = D.IsInit(cur) && v < D.Balance(cur) ? 6 : 4;
+        if (D.IsInit(cur) && v - D.Balance(cur) > Math.Max(3 * D.Balance(cur), cur == "credits" ? 100000 : 1000)) need = 12;
+        if (sum >= need) { _pend[cur] = null; await Commit(cur, v, "auto"); }
     }
 
         public BalanceEvent? FindBogusGain(string cur, double old, double v)

@@ -39,6 +39,28 @@ public sealed class Violation
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; set; }
 }
 
+public sealed class HangarItem
+{
+    [JsonPropertyName("name")] public string Name { get; set; } = "";
+    [JsonPropertyName("kind")] public string Kind { get; set; } = "";
+    [JsonPropertyName("star")] public int? Star { get; set; }
+    [JsonPropertyName("lvl")] public int? Lvl { get; set; }
+    [JsonPropertyName("energy")] public int? Energy { get; set; }
+    [JsonPropertyName("watch")] public bool Watch { get; set; }
+    [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; set; }
+}
+
+public sealed class CrateLogEntry
+{
+    [JsonPropertyName("t")] public string T { get; set; } = "";
+    [JsonPropertyName("name")] public string Name { get; set; } = "";
+    [JsonPropertyName("cur")] public string Cur { get; set; } = "acoins";
+    [JsonPropertyName("spent")] public double Spent { get; set; }
+    [JsonPropertyName("got")] public bool Got { get; set; }
+    [JsonPropertyName("expected")] public double? Expected { get; set; }
+    [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; set; }
+}
+
 public sealed class Purchase
 {
     [JsonPropertyName("goalId")] public string GoalId { get; set; } = "";
@@ -72,6 +94,9 @@ public sealed class AccountData
     [JsonPropertyName("autostart")] public bool Autostart { get; set; } = true;
     [JsonPropertyName("firstRun")] public bool FirstRun { get; set; } = true;
     [JsonPropertyName("lastReadAt")] public string? LastReadAt { get; set; }
+    [JsonPropertyName("hangar")] public List<HangarItem> Hangar { get; set; } = new();
+    [JsonPropertyName("crateLog")] public List<CrateLogEntry> CrateLog { get; set; } = new();
+    [JsonPropertyName("seenPatch")] public string? SeenPatch { get; set; }
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; set; }
 
     public double Balance(string cur) => cur == "credits" ? Credits : Acoins;

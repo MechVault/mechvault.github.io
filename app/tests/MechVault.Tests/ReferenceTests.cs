@@ -74,6 +74,11 @@ public class ReferenceTests
         i4.PS = "6"; i4.PL = "7"; i4.DS = "1"; i4.DL = "1";
         var r5 = Crate(m: mechs).Analyze(i4);
         Assert.Equal(Fixture.Seg("absurd"), Fixture.As1252(r5.Verdict + " | " + Join(r5.Lines.Take(4))));
+
+        var i6 = Preset("Skycracker", 1000, 937500, _env);
+        i6.P = "1"; i6.Budget = ""; i6.CountUpgrades = false;
+        var r6 = Crate(m: mechs).Analyze(i6);
+        Assert.Equal(Fixture.Seg("weapon"), Fixture.As1252(r6.Verdict + " | " + Join(r6.Lines.Where(l => l.Contains("Skycracker")))));
     }
 
     [Fact]

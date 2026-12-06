@@ -162,7 +162,7 @@ function Restart-App {
   $script:app.Shutdown()
 }
 
-$script:AppVersion = '1.1.9'
+$script:AppVersion = '1.2.0'
 $script:UpdateBase = if ($env:MECHVAULT_UPDATE_BASE) { $env:MECHVAULT_UPDATE_BASE } else { 'https://mechvault.github.io' }
 $script:UpdateFetch = @'
 param($base, $cur)
@@ -735,6 +735,77 @@ function Get-GameProcess {
   } catch { $null }
 }
 
+$script:ReaderFile = Join-Path $script:AppDir 'reader.json'
+$script:Anchors = $null
+$script:LastHit = @{}
+$script:Fast = 0
+
+function Get-Anchors {
+  if ($null -eq $script:Anchors) {
+    $script:Anchors = @{}
+    try {
+      if (Test-Path $script:ReaderFile) {
+        $j = Read-JsonFile $script:ReaderFile
+        foreach ($p in $j.PSObject.Properties) { $script:Anchors[$p.Name] = @(@($p.Value) | ForEach-Object { @{ x = [double]$_.x; y = [double]$_.y; a = [double]$_.a; f = [double]$_.f; h = [double]$_.h; n = [int]$_.n } }) }
+      }
+    } catch { Write-Log "reader.json: $_" }
+  }
+  $script:Anchors
+}
+
+function Save-Anchors {
+  try {
+    $o = [ordered]@{}
+    foreach ($k in $script:Anchors.Keys) { $o[$k] = @($script:Anchors[$k] | ForEach-Object { [ordered]@{ x = [math]::Round($_.x, 4); y = [math]::Round($_.y, 4); a = [math]::Round($_.a, 3); f = [math]::Round($_.f, 3); h = [math]::Round($_.h, 1); n = $_.n } }) }
+    [IO.File]::WriteAllText($script:ReaderFile, (ConvertTo-Json $o -Depth 5), (New-Object Text.UTF8Encoding($false)))
+  } catch { Write-Log "reader.json: $_" }
+}
+
+function Test-AnchorMatch($a, $hit) {
+  [math]::Abs($a.x - $hit.IconX) -le 0.012 -and [math]::Abs($a.y - $hit.IconY) -le 0.015 -and
+  [math]::Abs($a.h - $hit.HueMean) -le 10 -and [math]::Abs($a.f - $hit.Fill) -le 0.15 -and
+  [math]::Abs($a.a - $hit.IconAspect) -le [math]::Max(0.25, $a.a * 0.25)
+}
+
+function Get-AnchorKey([string]$cur, [int]$w, [int]$h) { "$cur|$w" + 'x' + "$h" }
+
+function Test-Anchor([string]$cur, $hit, [int]$w, [int]$h) {
+  $list = @((Get-Anchors)[(Get-AnchorKey $cur $w $h)] | Where-Object { $_ -and $_.n -ge 3 })
+  if (-not $list.Count) { return $true }
+  foreach ($a in $list) { if (Test-AnchorMatch $a $hit) { return $true } }
+  $false
+}
+
+function Learn-Anchor([string]$cur, $hit, [int]$w, [int]$h) {
+  $all = Get-Anchors; $k = Get-AnchorKey $cur $w $h
+  $list = @($all[$k] | Where-Object { $_ })
+  $m = $null; foreach ($a in $list) { if (Test-AnchorMatch $a $hit) { $m = $a; break } }
+  if ($m) {
+    $m.n = [math]::Min(1000, $m.n + 1)
+    $q = 1.0 / [math]::Min(20, $m.n)
+    $m.x += ($hit.IconX - $m.x) * $q; $m.y += ($hit.IconY - $m.y) * $q; $m.a += ($hit.IconAspect - $m.a) * $q; $m.f += ($hit.Fill - $m.f) * $q; $m.h += ($hit.HueMean - $m.h) * $q
+    if ($m.n -eq 3 -or $m.n % 50 -eq 0) { Save-Anchors }
+  } else {
+    $list += @{ x = $hit.IconX; y = $hit.IconY; a = $hit.IconAspect; f = $hit.Fill; h = $hit.HueMean; n = 1 }
+    $all[$k] = @($list | Sort-Object { -$_.n } | Select-Object -First 3)
+  }
+}
+
+function Read-Amount($bmp, $hit) {
+  $vals = @{}
+  foreach ($sc in 2, 3, 1) {
+    $pb = [MechVaultReader]::PrepForOcr($bmp, $hit.Rect, $sc)
+    try { $v = Parse-GameNumber (Ocr-Bitmap $pb) } finally { $pb.Dispose() }
+    if ($null -ne $v -and $v -lt 1e9) {
+      $key = [string]$v
+      if ($vals.ContainsKey($key)) { return @{ v = [double]$v; strong = $true } }
+      $vals[$key] = [double]$v
+    }
+  }
+  if ($vals.Count -eq 1) { return @{ v = @($vals.Values)[0]; strong = $false } }
+  $null
+}
+
 function Read-GameBalances($proc) {
   $res = @{}
   if (-not $script:OcrReady -or -not $proc -or $proc.MainWindowHandle -eq [IntPtr]::Zero) { return $res }
@@ -742,15 +813,23 @@ function Read-GameBalances($proc) {
   if (-not $bmp) { return $res }
   try {
     foreach ($c in @(@('credits', 172.0, 206.0), @('acoins', 278.0, 322.0))) {
-      $r = [MechVaultReader]::FindAmountRect($bmp, $c[1], $c[2])
-      if ($r.IsEmpty) { continue }
-      foreach ($sc in 2, 1, 3) {
-        $pb = [MechVaultReader]::PrepForOcr($bmp, $r, $sc)
-        try { $v = Parse-GameNumber (Ocr-Bitmap $pb) } finally { $pb.Dispose() }
-        if ($null -ne $v -and $v -lt 1e9) { $res[$c[0]] = [double]$v; break }
-      }
+      $hit = [MechVaultReader]::FindAmount($bmp, $c[1], $c[2])
+      if (-not $hit) { $script:LastHit[$c[0]] = $null; continue }
+      if (-not (Test-Anchor $c[0] $hit $bmp.Width $bmp.Height)) { continue }
+      $prev = $script:LastHit[$c[0]]
+      if ($prev -and $prev.sig -eq $hit.Sig) { $res[$c[0]] = @{ v = $prev.v; strong = $prev.strong; hit = $hit; w = $bmp.Width; h = $bmp.Height }; continue }
+      $script:Fast = 6
+      $r = Read-Amount $bmp $hit
+      if (-not $r) { $script:LastHit[$c[0]] = $null; continue }
+      $script:LastHit[$c[0]] = @{ sig = $hit.Sig; v = $r.v; strong = $r.strong }
+      $res[$c[0]] = @{ v = $r.v; strong = $r.strong; hit = $hit; w = $bmp.Width; h = $bmp.Height }
     }
   } catch { Write-Log "Lettura: $_" } finally { $bmp.Dispose() }
+  $d = $script:Data
+  if ($res.credits -and $res.acoins -and $d.initCredits -and $d.initAcoins -and
+      $res.credits.v -eq [double]$d.credits -and $res.acoins.v -eq [double]$d.acoins) {
+    foreach ($c in 'credits', 'acoins') { Learn-Anchor $c $res[$c].hit $res[$c].w $res[$c].h }
+  }
   $res
 }
 
@@ -1279,6 +1358,9 @@ $script:XamlMain = @'
       <StackPanel Margin="40,14,40,40" MaxWidth="820">
         <TextBlock Text="Strumenti" Style="{StaticResource H1}"/>
         <TextBlock Text="Pianifica i potenziamenti con le risorse lette dal gioco. Calcolatore e gestore di obiettivi sono di MechVault: niente siti esterni." Foreground="#7AFFFFFF" Margin="0,4,0,22" TextWrapping="Wrap"/>
+        <Border Background="#1F64D2FF" BorderBrush="#5564D2FF" BorderThickness="1" CornerRadius="14" Padding="16,12" Margin="0,0,0,16">
+          <TextBlock Text="Novità: il mio hangar, pianificatore potenziamenti, meta con rischio nerf e counter, valutatore offerte e previsione eventi sono solo in MechVault 2.x. Scaricalo da mechvault.github.io: i tuoi dati vengono importati da soli." Foreground="#E6FFFFFF" TextWrapping="Wrap"/>
+        </Border>
 
         <Border Style="{StaticResource Card}">
           <StackPanel>
@@ -1400,7 +1482,7 @@ $script:XamlMain = @'
 
             <StackPanel x:Name="CalcBreakdown" Visibility="Collapsed">
             <TextBlock Text="Costi passo per passo" Style="{StaticResource Label}" Margin="0,20,0,0"/>
-            <TextBlock TextWrapping="Wrap" Foreground="#7AFFFFFF" FontSize="12" Margin="0,6,0,10" Text="Costi già inclusi dal Mech Arena Wiki (Fandom, licenza CC BY-SA 3.0). Se nel gioco vedi un numero diverso correggilo qui: la tua correzione vale per tutti gli oggetti uguali. Una casella vuota è un costo che il wiki non ha. Con Esporta/Importa condividi la tabella con altri piloti."/>
+            <TextBlock TextWrapping="Wrap" Foreground="#7AFFFFFF" FontSize="12" Margin="0,6,0,10" Text="Costi già inclusi. Se nel gioco vedi un numero diverso correggilo qui: la tua correzione vale per tutti gli oggetti uguali. Una casella vuota è un costo che ancora non conosciamo. Con Esporta/Importa condividi la tabella con altri piloti."/>
             <Grid Margin="0,0,0,4">
               <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="130"/><ColumnDefinition Width="110"/><ColumnDefinition Width="110"/></Grid.ColumnDefinitions>
               <TextBlock Text="Passo" Foreground="#7AFFFFFF" FontSize="11"/>
@@ -1531,7 +1613,7 @@ $script:XamlMain = @'
               <TextBox x:Name="MsSearch" ToolTip="Cerca un mech"/>
             </DockPanel>
             <DockPanel Margin="4,8,0,0">
-              <Button x:Name="MsRefresh" DockPanel.Dock="Right" Content="Aggiorna dal wiki" Padding="12,5" FontSize="12"/>
+              <Button x:Name="MsRefresh" DockPanel.Dock="Right" Content="Aggiorna dati" Padding="12,5" FontSize="12"/>
               <StackPanel VerticalAlignment="Center">
                 <TextBlock x:Name="MsCount" Foreground="#7AFFFFFF" FontSize="11"/>
                 <TextBlock x:Name="MsSource" Foreground="#7AFFFFFF" FontSize="11" TextWrapping="Wrap"/>
@@ -1597,7 +1679,7 @@ $script:XamlMain = @'
               <TextBlock x:Name="MsRankNote" Foreground="#7AFFFFFF" FontSize="11" Margin="2,6,0,0" TextWrapping="Wrap"/>
               <TextBlock x:Name="MsWiki" Foreground="#7AFFFFFF" FontSize="12" FontStyle="Italic" Margin="0,8,0,0" TextWrapping="Wrap"/>
             </StackPanel>
-            <TextBlock TextWrapping="Wrap" Foreground="#52FFFFFF" FontSize="11" Margin="4,10,0,0" Text="Voto 0-100 e fascia S-D: HP, velocità ed energia rispetto a tutti i mech, più l'abilità (effetti × durata e ricarica) e la nota della community, pesati secondo il ruolo. Dati: Mech Arena Wiki, licenza CC BY-SA 3.0."/>
+            <TextBlock TextWrapping="Wrap" Foreground="#52FFFFFF" FontSize="11" Margin="4,10,0,0" Text="Voto 0-100 e fascia S-D: valore in partita (60%) più statistiche (40%: HP, velocità, energia e abilità rispetto a tutti i mech), pesati secondo il ruolo."/>
           </StackPanel>
         </Border>
 
@@ -2464,7 +2546,7 @@ function Build-Calc {
         $tb = $el.FindName('C' + $f)
         $tb.Tag = "$key#$f"
         if ($e -and $null -ne $e[$f]) { $tb.Text = Fmt $e[$f] }
-        if ($fromWiki) { $tb.Foreground = '#B8FFFFFF'; $tb.ToolTip = T 'Dal Mech Arena Wiki: correggilo se nel gioco è diverso.' }
+        if ($fromWiki) { $tb.Foreground = '#B8FFFFFF'; $tb.ToolTip = T 'Valore predefinito: correggilo se nel gioco è diverso.' }
         $tb.Add_TextChanged({ Set-CalcCell $this })
         $tb.Add_LostFocus({ [void](Save-Costs) })
       }
@@ -2648,6 +2730,11 @@ function Update-Crate {
     }
     if ($null -ne $dDays) { $lines += T 'Via diretta: {0} {2} = ~{1} di grind.' (Fmt $direct) (Eta-Fine $dDays) (CurName $dCur) }
   }
+  $use = Get-ItemUse $ui.CrName.Text
+  if ($use -and $null -ne $beCost) {
+    $beCost = $beCost * $use.u
+    $lines += T 'Valore d''uso: {0} è fascia {1} ({2}/100), quindi conta per il {3} del suo prezzo. Un premio che non useresti davvero vale meno di quanto costa.' $use.name $use.tier $use.score (Pct $use.u)
+  }
   if ($null -ne $beCost) { $beSpins = [math]::Floor($beCost / $spin) }
 
   if ($null -ne $p) {
@@ -2709,7 +2796,8 @@ function Update-Crate {
     if (-not $o.want) { continue }
     $r = if ($o.cur -eq 'credits') { $rc } else { $ra }
     if ($null -eq $o.p -or -not ($o.price -gt 0) -or $r -le 0) { $skipped++; continue }
-    $others += @{ name = $o.name; p = $o.p; days = $o.price / $r }
+    $ou = Get-ItemUse $o.name; $uf = if ($ou) { $ou.u } else { 1.0 }
+    $others += @{ name = $o.name; p = $o.p; days = $o.price / $r * $uf }
   }
   if ($others.Count -and $rx -gt 0) {
     $v0 = if ($null -ne $beCost -and $null -ne $p) { $beCost / $rx } else { 0.0 }
@@ -2745,6 +2833,10 @@ function Update-Crate {
       }
       if ($rt.tier -in 'C', 'D') { $lines += T 'Attenzione: {0} è un mech debole (fascia {1}). Anche se il prezzo conviene, valuta se lo useresti davvero.' $mk $rt.tier }
     } else { $lines += T '{0}: {1}. Dettagli in «Scheda mech».' $mk $pr.summary }
+    if ($rt -and $rt.use) { $lines += T 'In partita: {0}' $rt.use }
+  } elseif ($use -and $use.kind -eq 'weapon') {
+    $lines += T '{0} ({1}, {2}): fascia {3} ({4}/100) · {5}' $use.name (WW $use.rarity) $use.type $use.tier $use.score $use.note
+    if ($use.tier -in 'C', 'D') { $lines += T 'Attenzione: {0} è un''arma debole (fascia {1}). Anche se il prezzo conviene, valuta se la useresti davvero.' $use.name $use.tier }
   }
   if ($null -ne $beSpins -and $beSpins -ge 1) {
     $lines += T 'Budget massimo sensato: {0} {1} ({2} spin). Oltre, la via diretta costa meno.' (Fmt ($beSpins * $spin)) $cn $beSpins
@@ -2937,6 +3029,45 @@ try {
   if (Test-Path $f) { foreach ($p in (Read-JsonFile $f).mechs.PSObject.Properties) { $script:AbilityCur[$p.Name] = $p.Value } }
 } catch { Write-Log "ability-ratings.json: $_" }
 
+$script:Weapons = @{}; $script:WeaponAlias = @{}
+try {
+  $f = Join-Path $script:Here 'calc\weapons.json'
+  if (Test-Path $f) {
+    $wj = Read-JsonFile $f
+    foreach ($p in $wj.weapons.PSObject.Properties) { $script:Weapons[$p.Name] = $p.Value }
+    if ($wj.aliases) { foreach ($p in $wj.aliases.PSObject.Properties) { $script:WeaponAlias[$p.Name] = [string]$p.Value } }
+  }
+} catch { Write-Log "weapons.json: $_" }
+
+function Find-Weapon([string]$name) {
+  if (-not $name) { return $null }
+  $n = ($name.Trim().ToLower() -replace '\s*\d+\s*$', '') -replace '[^a-z]', ''
+  if (-not $n) { return $null }
+  foreach ($k in $script:WeaponAlias.Keys) { if (($k.ToLower() -replace '[^a-z]', '') -eq $n) { return $script:WeaponAlias[$k] } }
+  foreach ($k in $script:Weapons.Keys) { if (($k.ToLower() -replace '[^a-z]', '') -eq $n) { return $k } }
+  foreach ($k in $script:Weapons.Keys) { $kk = $k.ToLower() -replace '[^a-z]', ''; if ($kk.Length -ge 4 -and $n.StartsWith($kk)) { return $k } }
+  $null
+}
+
+function Get-TierOf([double]$score) { if ($score -ge 78) { 'S' } elseif ($score -ge 64) { 'A' } elseif ($score -ge 50) { 'B' } elseif ($score -ge 36) { 'C' } else { 'D' } }
+
+function Get-UseFactor([double]$score) { [math]::Max(0.15, [math]::Min(1.0, ($score - 20) / 65.0)) }
+
+function Get-ItemUse([string]$name) {
+  $mk = Find-Mech $name
+  if ($mk -and $script:Ratings -and $script:Ratings[$mk]) {
+    $r = $script:Ratings[$mk]
+    return @{ name = $mk; kind = 'mech'; score = [double]$r.score; tier = $r.tier; u = (Get-UseFactor $r.score); note = $r.use }
+  }
+  $wk = Find-Weapon $name
+  if ($wk) {
+    $w = $script:Weapons[$wk]; $sc = [double]$w.g
+    $note = if ($script:Lang -eq 'it' -and $w.it) { [string]$w.it } else { [string]$w.en }
+    return @{ name = $wk; kind = 'weapon'; score = $sc; tier = (Get-TierOf $sc); u = (Get-UseFactor $sc); note = $note; type = [string]$w.type; rarity = [string]$w.rarity }
+  }
+  $null
+}
+
 function Get-AbilityTags($m) {
   $tags = @(@($m.abilityTags) | Where-Object { $_ })
   $txt = [string]$m.abilityText
@@ -2971,7 +3102,7 @@ function Get-AbilityRaw($m, [string]$name = '', $cdBase = $null) {
   $raw = 0.0; foreach ($k in $axv.Keys) { $raw += $axv[$k] * $script:AxisW[$k] }
   $tempo = if ($null -ne $up) { 0.9 + 0.2 * $up } else { 1.0 }
   $p = [math]::Max(20, [math]::Min(70, 15 + 9 * $raw * $tempo))
-  @{ raw = $p * $f; p = $p; axes = $axv; uptime = $up; cd = $cd; dur = $dur; tags = $tags; est = $true; note = (T 'Stima dalle categorie del wiki: nessun profilo rivisto per questo mech.') }
+  @{ raw = $p * $f; p = $p; axes = $axv; uptime = $up; cd = $cd; dur = $dur; tags = $tags; est = $true; note = (T 'Stima automatica: nessun profilo rivisto per questo mech.') }
 }
 
 $script:RankLabels = @('★1', '★2', '★3', '★4', '★5', '★6', 'Max')
@@ -3038,8 +3169,14 @@ function Get-Ratings([int]$idx = 6) {
     if ($v -match '(?i)dominant|one of the best|very strong|\bmeta\b') { $adj += 3 }
     $rf = @{ Common = 0.72; Uncommon = 0.8; Rare = 0.88; Epic = 0.95; Legendary = 1.0 }[[string]$m.rarity]; if (-not $rf) { $rf = 1.0 }
     $score = [math]::Max(0, [math]::Min(100, $score * $rf + $adj))
-    $tier = if ($score -ge 78) { 'S' } elseif ($score -ge 64) { 'A' } elseif ($score -ge 50) { 'B' } elseif ($score -ge 36) { 'C' } else { 'D' }
-    $res[$k] = @{ score = [math]::Round($score); tier = $tier; abP = $abP; ab = $a; adj = $adj; hp = $hp; hpP = $hpP; en = $en; sp = $sp; spP = $spP; idx = $idx }
+    $stat = [math]::Round([math]::Round($score, 6), [MidpointRounding]::AwayFromZero); $cur = $script:AbilityCur[$k]; $g = $null; $use = ''
+    if ($cur -and $null -ne $cur.g) {
+      $g = [double]$cur.g; $score = [math]::Round(0.6 * $g + 0.4 * $stat, 6)
+      $use = if ($script:Lang -eq 'it' -and $cur.useIt) { [string]$cur.useIt } else { [string]$cur.useEn }
+    }
+    $score = [math]::Round($score, [MidpointRounding]::AwayFromZero)
+    $tier = Get-TierOf $score
+    $res[$k] = @{ score = $score; stat = $stat; g = $g; use = $use; tier = $tier; abP = $abP; ab = $a; adj = $adj; hp = $hp; hpP = $hpP; en = $en; sp = $sp; spP = $spP; idx = $idx }
   }
   $script:RatingCache[$idx] = $res
   $res
@@ -3202,8 +3339,8 @@ function Start-WikiUpdate([switch]$Force) {
 }
 
 function Get-WikiSourceText {
-  if (Test-Path $script:WikiCache) { T 'Dati dal Mech Arena Wiki, aggiornati il {0}.' ((Get-Item $script:WikiCache).LastWriteTime.ToString('d MMM yyyy HH:mm', $script:IT)) }
-  else { T 'Dati inclusi nell''app (Mech Arena Wiki). Premi Aggiorna per scaricare la versione più recente.' }
+  if (Test-Path $script:WikiCache) { T 'Dati aggiornati il {0}.' ((Get-Item $script:WikiCache).LastWriteTime.ToString('d MMM yyyy HH:mm', $script:IT)) }
+  else { T 'Dati inclusi nell''app. Premi Aggiorna per scaricare la versione più recente.' }
 }
 
 $script:MechCustomFile = Join-Path $script:AppDir 'mech-miei.json'
@@ -3332,6 +3469,8 @@ function Show-Mech([string]$k) {
   $ui.MsTag.Text = "$(WW $m.role) · $(WW $m.rarity) · $(WW $m.class)"
   $ui.MsVerdict.Text = if ($m.hp) { $pr.summary } else { T 'Dati incompleti: premi «+ Aggiungi o correggi» e scrivili come li vedi nel gioco.' }
   if ($m.custom) { $ui.MsTag.Text += ' · ' + (T 'dati tuoi') }
+  $r6 = $script:Ratings[$k]
+  if ($r6 -and $null -ne $r6.g) { $ui.MsVerdict.Text += "`n" + (T 'Valore in partita {0}/100 · statistiche {1}/100. {2}' $r6.g $r6.stat $r6.use) }
   $ui.MsBars.Children.Clear()
   if ($null -eq $script:MsRank) { $script:MsRank = 6 }
   $idx = [int]$script:MsRank
@@ -3377,7 +3516,7 @@ function Show-Mech([string]$k) {
   $ghTxt = if ($gh -and $gh.amount) { T 'Gear Hub: {0} {1}' (Fmt $gh.amount) (CurName $gh.currency) } elseif ($gh -and $gh.currency -eq 'money') { T 'Gear Hub: solo a pagamento' } else { '' }
   if ($ghTxt) { $ui.MsAbility.Text += "`n" + $ghTxt }
   $ui.MsAbilityText.Text = if ($m.abilityText) { $m.abilityText } else { '' }
-  $ui.MsWiki.Text = if ($m.viability) { (T 'Dal wiki: ') + '“' + $m.viability + '”' } else { '' }
+  $ui.MsWiki.Text = if ($m.viability) { '“' + $m.viability + '”' } else { '' }
 }
 function Build-RankPills {
   $ui = $script:ui
@@ -3424,7 +3563,7 @@ function Build-RankTable([string]$k, [int]$sel) {
     }
     $r++
   }
-  $note = T 'Fonte: {0}. ★N = rango N livello 1, Max = ★6 livello 7.' $(if ($m.ranksSource) { $m.ranksSource } else { 'Mech Arena Wiki' })
+  $note = T '★N = rango N livello 1, Max = ★6 livello 7.'
   $hpRow = Get-RankRow $m 'HP'
   if ($hpRow -and $m.hp -and $hpRow[6] -and [math]::Abs($hpRow[6] - $m.hp) / $m.hp -gt 0.02) { $note += ' ' + (T 'Attenzione: le fonti non concordano sugli HP massimi ({0} contro {1}).' (Fmt $m.hp) (Fmt $hpRow[6])) }
   $ui.MsRankNote.Text = $note
@@ -3647,7 +3786,7 @@ function Undo-Violation([string]$t) {
   Save-Data; Refresh-UI
 }
 
-function Process-Read([string]$cur, [double]$v) {
+function Process-Read([string]$cur, [double]$v, [bool]$strong = $true) {
   $d = $script:Data
   if ($v -lt 0 -or $v -gt $(if ($cur -eq 'credits') { 500000000 } else { 5000000 })) { return }
   if ($null -ne $script:Ignore[$cur]) {
@@ -3655,11 +3794,15 @@ function Process-Read([string]$cur, [double]$v) {
     $script:Ignore[$cur] = $null
   }
   if ($d.(InitProp $cur) -and $v -eq [double]$d.$cur) { $script:Pend[$cur] = $null; return }
-  $p = $script:Pend[$cur]
-  if ($p -and $p.v -eq $v) { $p.n++ } else { $p = @{ v = $v; n = 1 }; $script:Pend[$cur] = $p }
-  $need = if ($d.(InitProp $cur) -and $v -lt [double]$d.$cur) { 3 } else { 2 }
-  if ($d.(InitProp $cur) -and ($v - [double]$d.$cur) -gt [math]::Max(3 * [double]$d.$cur, $(if ($cur -eq 'credits') { 100000 } else { 1000 }))) { $need = 6 }
-  if ($p.n -ge $need) { $script:Pend[$cur] = $null; Commit-Balance $cur $v 'auto' }
+  $w = $script:Pend[$cur]
+  if (-not ($w -is [System.Collections.ArrayList])) { $w = New-Object System.Collections.ArrayList; $script:Pend[$cur] = $w }
+  [void]$w.Add(@{ v = $v; wt = $(if ($strong) { 2 } else { 1 }) })
+  while ($w.Count -gt 8) { $w.RemoveAt(0) }
+  $sum = 0; foreach ($e in $w) { if ($e.v -eq $v) { $sum += $e.wt } }
+  $script:Fast = [math]::Max($script:Fast, 3)
+  $need = if ($d.(InitProp $cur) -and $v -lt [double]$d.$cur) { 6 } else { 4 }
+  if ($d.(InitProp $cur) -and ($v - [double]$d.$cur) -gt [math]::Max(3 * [double]$d.$cur, $(if ($cur -eq 'credits') { 100000 } else { 1000 }))) { $need = 12 }
+  if ($sum -ge $need) { $script:Pend[$cur] = $null; Commit-Balance $cur $v 'auto' }
 }
 
 function Submit-Manual([string]$cur) {
@@ -3749,8 +3892,8 @@ function Test-ReadNow {
   $r = Read-GameBalances $p
   if ($r.Count -eq 0) { $lbl.Text = T "Barra delle valute non visibile: vai nell'hangar (non in battaglia) e riprova."; $lbl.Foreground = '#FFE98A'; return }
   $parts = @()
-  if ($r.ContainsKey('credits')) { $parts += "$(T 'crediti') $(Fmt $r.credits)" }
-  if ($r.ContainsKey('acoins'))  { $parts += "A-coin $(Fmt $r.acoins)" }
+  if ($r.ContainsKey('credits')) { $parts += "$(T 'crediti') $(Fmt $r.credits.v)" }
+  if ($r.ContainsKey('acoins'))  { $parts += "A-coin $(Fmt $r.acoins.v)" }
   $lbl.Text = (T 'Letto: ') + ($parts -join ' · '); $lbl.Foreground = '#8CF0A8'
 }
 
@@ -4238,12 +4381,15 @@ if ($IsTest) {
            $script:ui.CrPS.Text = '6'; $script:ui.CrPL.Text = '7'; $script:ui.CrDS.Text = '1'; $script:ui.CrDL.Text = '1'; Update-Crate
            $script:TestCrate += " absurd=[$($script:ui.CrVerdict.Text) | $((($script:ui.CrStats.Text -split "`n") | Select-Object -First 4) -join ' / ')]"
            Save-Png $script:ui.CrateCard (Join-Path $SelfTest 'crate5.png')
+           $script:ui.CrUpg.IsChecked = $false; Set-CratePreset 'Skycracker' 1000 937500; $script:ui.CrP.Text = '1'; $script:ui.CrBudget.Text = ''; Update-Crate
+           $script:TestCrate += " weapon=[$($script:ui.CrVerdict.Text) | $((($script:ui.CrStats.Text -split "`n") | Where-Object { $_ -match 'Skycracker' }) -join ' / ')]"
+           Save-Png $script:ui.CrateCard (Join-Path $SelfTest 'crate6.png')
            $script:ui.MsSearch.Text = ''; Update-MechList; $script:TestCrate += " list=$($script:ui.MsList.Children.Count)"
            Open-MechEdit $null; $script:ui.MeName.Text = 'Testmech'; $script:ui.MeHp.Text = '250.000'; $script:ui.MeSpeed.Text = '21'; $script:ui.MeEnergy.Text = '32'; $script:ui.MeR_Tank.IsChecked = $true; Save-MechEdit
-           $script:TestCrate += " custom=[$($script:ui.MeMsg.Text) $($script:ui.MsVerdict.Text)] n=$($script:Mechs.Count)"
+           $script:TestCrate += " custom=[$($script:ui.MeMsg.Text) $(($script:ui.MsVerdict.Text -split "`n")[0])] n=$($script:Mechs.Count)"
            $script:ui.MeName.Text = 'Testmech'; Remove-MechEdit; $script:TestCrate += " after=$($script:Mechs.Count)"; $script:ui.MsEdit.Visibility = 'Collapsed'
            $script:ui.MsSearch.Text = 'lacew'; Update-MechList
-           $script:TestCrate += " mech=[$($script:ui.MsVerdict.Text)] mechs=$($script:Mechs.Count) rated=$($script:Ratings.Count) ranked=$(@($script:Mechs.Values | Where-Object { $_.ranks }).Count)"
+           $script:TestCrate += " mech=[$(($script:ui.MsVerdict.Text -split "`n")[0])] mechs=$($script:Mechs.Count) rated=$($script:Ratings.Count) ranked=$(@($script:Mechs.Values | Where-Object { $_.ranks }).Count)"
            $script:MsRank = 3; Show-Mech 'Lacewing'; $r4 = (Get-Ratings 3)['Lacewing']
            $script:TestCrate += " lace4=$($r4.tier)$($r4.score)/hp$($r4.hp) rated4=$((Get-Ratings 3).Count) table=$($script:ui.MsRankTable.Children.Count)"
            $rk = @($script:Ratings.Keys | Sort-Object { -$script:Ratings[$_].score }) | ForEach-Object { "$_ $($script:Ratings[$_].tier)$($script:Ratings[$_].score)" }
@@ -4320,10 +4466,11 @@ $script:Watch.Add_Tick({
     if ($r.Count -gt 0) {
       $script:Data.lastReadAt = Now-Iso
       foreach ($c in 'credits', 'acoins') {
-        if ($r.ContainsKey($c) -and -not $script:InDialog) { Process-Read $c $r[$c] }
+        if ($r.ContainsKey($c) -and -not $script:InDialog) { Process-Read $c $r[$c].v $r[$c].strong }
       }
     }
   }
+  if ($script:Fast -gt 0) { $script:Fast--; $this.Interval = [TimeSpan]::FromSeconds(1) } else { $this.Interval = [TimeSpan]::FromSeconds(3) }
   $script:TickN++
   if ($script:TickN % 10 -eq 0) { Update-Status; if ($script:win.IsVisible) { $script:ui.StreakBig.Text = "$(Get-Streak)" } }
 })

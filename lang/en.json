@@ -876,7 +876,7 @@
   ],
   [
    "Pianifica i potenziamenti con le risorse lette dal gioco. Calcolatore e gestore di obiettivi sono di MechVault: niente siti esterni.",
-   "Plan your upgrades with the resources read from the game. The calculator and the goal manager are MechVault's own; upgrade costs come from the community wiki."
+   "Plan your upgrades with the resources read from the game. The calculator and the goal manager are MechVault's own: no external sites."
   ],
   [
    "Calcolatore potenziamenti",
@@ -1067,12 +1067,12 @@
    "Weapon energy (shown on the weapon's card)"
   ],
   [
-   "Dal Mech Arena Wiki: correggilo se nel gioco è diverso.",
-   "From the Mech Arena Wiki: correct it if the game shows something different."
+   "Valore predefinito: correggilo se nel gioco è diverso.",
+   "Default value: correct it if the game shows something different."
   ],
   [
-   "Costi già inclusi dal Mech Arena Wiki (Fandom, licenza CC BY-SA 3.0). Se nel gioco vedi un numero diverso correggilo qui: la tua correzione vale per tutti gli oggetti uguali. Una casella vuota è un costo che il wiki non ha. Con Esporta/Importa condividi la tabella con altri piloti.",
-   "Costs are included from the Mech Arena Wiki (Fandom, CC BY-SA 3.0 license). If the game shows a different number, correct it here: your correction applies to every matching item. An empty box is a cost the wiki doesn't have. Use Export/Import to share the table with other pilots."
+   "Costi già inclusi. Se nel gioco vedi un numero diverso correggilo qui: la tua correzione vale per tutti gli oggetti uguali. Una casella vuota è un costo che ancora non conosciamo. Con Esporta/Importa condividi la tabella con altri piloti.",
+   "Costs already included. If the game shows a different number, correct it here: your correction applies to every identical item. An empty box is a cost we don't know yet. Use Export/Import to share the table with other pilots."
   ],
   [
    "Costi di potenziamento: Mech Arena: Robot Showdown Wiki (mech-arena-robot-showdown.fandom.com, pagine Mechs e Weapons), licenza CC BY-SA 3.0. Dati riformattati in calc\\wiki-costs.json, stessa licenza.",
@@ -1655,12 +1655,12 @@
    "your data"
   ],
   [
-   "Aggiorna dal wiki",
-   "Update from wiki"
+   "Aggiorna dati",
+   "Update data"
   ],
   [
-   "Voto 0-100 e fascia S-D: HP, velocità ed energia rispetto a tutti i mech, più l'abilità (effetti × durata e ricarica) e la nota della community, pesati secondo il ruolo. Dati: Mech Arena Wiki, licenza CC BY-SA 3.0.",
-   "Score 0-100 and tier S-D: HP, speed and energy against every mech, plus the ability (effects × duration and cooldown) and the community note, weighted by role. Data: Mech Arena Wiki, CC BY-SA 3.0 license."
+   "Voto 0-100 e fascia S-D: valore in partita (60%) più statistiche (40%: HP, velocità, energia e abilità rispetto a tutti i mech), pesati secondo il ruolo.",
+   "Score 0-100 and tier S-D: in-battle value (60%) plus stats (40%: HP, speed, energy and ability against every mech), weighted by role."
   ],
   [
    "Abilità",
@@ -1699,12 +1699,12 @@
    "Updating from the wiki…"
   ],
   [
-   "Dati dal Mech Arena Wiki, aggiornati il {0}.",
-   "Data from the Mech Arena Wiki, updated {0}."
+   "Dati aggiornati il {0}.",
+   "Data updated {0}."
   ],
   [
-   "Dati inclusi nell'app (Mech Arena Wiki). Premi Aggiorna per scaricare la versione più recente.",
-   "Data bundled with the app (Mech Arena Wiki). Press Update to download the latest version."
+   "Dati inclusi nell'app. Premi Aggiorna per scaricare la versione più recente.",
+   "Data bundled with the app. Press Update to download the latest version."
   ],
   [
    "{0}: fascia {1} ({2}/100) · {3} · abilità migliore del {4} dei mech.",
@@ -1763,8 +1763,8 @@
    "The sources don't publish stats by rank for this mech yet."
   ],
   [
-   "Fonte: {0}. ★N = rango N livello 1, Max = ★6 livello 7.",
-   "Source: {0}. ★N = rank N level 1, Max = ★6 level 7."
+   "★N = rango N livello 1, Max = ★6 livello 7.",
+   "★N = rank N level 1, Max = ★6 level 7."
   ],
   [
    "Attenzione: le fonti non concordano sugli HP massimi ({0} contro {1}).",
@@ -1811,8 +1811,8 @@
    "Liquid glass (transparent windows with reflections). Off: solid dark windows. Changing it restarts the app."
   ],
   [
-   "Stima dalle categorie del wiki: nessun profilo rivisto per questo mech.",
-   "Estimated from the wiki categories: no reviewed profile for this mech yet."
+   "Stima automatica: nessun profilo rivisto per questo mech.",
+   "Automatic estimate: no reviewed profile for this mech yet."
   ],
   [
    "Versione {0} installata. Si attiva al prossimo avvio di MechVault.",
@@ -1921,6 +1921,650 @@
   [
    "MechVault - spesa rilevata",
    "MechVault - spend detected"
+  ],
+  [
+   "Valore d'uso: {0} è fascia {1} ({2}/100), quindi conta per il {3} del suo prezzo. Un premio che non useresti davvero vale meno di quanto costa.",
+   "Use value: {0} is tier {1} ({2}/100), so it counts for {3} of its price. A prize you wouldn't really use is worth less than it costs."
+  ],
+  [
+   "In partita: {0}",
+   "In battle: {0}"
+  ],
+  [
+   "{0} ({1}, {2}): fascia {3} ({4}/100) · {5}",
+   "{0} ({1}, {2}): tier {3} ({4}/100) · {5}"
+  ],
+  [
+   "Attenzione: {0} è un'arma debole (fascia {1}). Anche se il prezzo conviene, valuta se la useresti davvero.",
+   "Careful: {0} is a weak weapon (tier {1}). Even if the price is good, ask yourself if you would really use it."
+  ],
+  [
+   "Valore in partita {0}/100 · statistiche {1}/100. {2}",
+   "In-battle value {0}/100 · stats {1}/100. {2}"
+  ],
+  [
+   "+{0} punti",
+   "+{0} points"
+  ],
+  [
+   "A fine evento avrai ~{0} {1} su {2}.",
+   "By the end of the event you'll have ~{0} {1} of {2}."
+  ],
+  [
+   "A-coin",
+   "A-coins"
+  ],
+  [
+   "A-coin +",
+   "A-coins +"
+  ],
+  [
+   "A-coin dentro",
+   "A-coins inside"
+  ],
+  [
+   "A-coin −",
+   "A-coins −"
+  ],
+  [
+   "Aggiungi mech e armi all'hangar con stella e livello per avere un piano.",
+   "Add mechs and weapons to your hangar with star and level to get a plan."
+  ],
+  [
+   "Aggiunto: {0}.",
+   "Added: {0}."
+  ],
+  [
+   "Al giorno (vuoto = mio ritmo)",
+   "Per day (empty = my pace)"
+  ],
+  [
+   "Ancora niente nello storico.",
+   "Nothing in the history yet."
+  ],
+  [
+   "Buff",
+   "Buff"
+  ],
+  [
+   "Build consigliata",
+   "Recommended build"
+  ],
+  [
+   "Cambi di bilanciamento, rischio di nerf e counter. Le previsioni sono stime di MechVault, non annunci ufficiali.",
+   "Balance changes, nerf risk and counters. Forecasts are MechVault estimates, not official announcements."
+  ],
+  [
+   "Ce la fai a finire un evento in tempo? Scrivi quanto ti serve, quanto hai e quanti giorni mancano. Per crediti e A-coin il ritmo lo prendo dai tuoi saldi.",
+   "Can you finish an event in time? Enter how much you need, how much you have and how many days are left. For credits and A-coins I take the pace from your balances."
+  ],
+  [
+   "Ce la fai, al ritmo di {0} {1} al giorno.",
+   "You'll make it, at {0} {1} per day."
+  ],
+  [
+   "Condividi immagine",
+   "Share image"
+  ],
+  [
+   "Contro {0}: prima i tuoi mech (se li hai nell'hangar), poi i migliori del gioco.",
+   "Against {0}: your mechs first (if they're in your hangar), then the best in the game."
+  ],
+  [
+   "Conviene: vale {0} volte quello che costa.",
+   "Worth it: it's worth {0} times its price."
+  ],
+  [
+   "Cosa potenziare prima con le tue risorse: mech e armi del tuo hangar in un'unica lista, ordinati per quanto migliorano rispetto ai giorni di grind che costano.",
+   "What to upgrade first with your resources: mechs and weapons from your hangar in one list, sorted by how much they improve against the days of grind they cost."
+  ],
+  [
+   "Counter",
+   "Counters"
+  ],
+  [
+   "Crate Rush",
+   "Crate Rush"
+  ],
+  [
+   "Crediti +",
+   "Credits +"
+  ],
+  [
+   "Crediti dentro (es. 500k)",
+   "Credits inside (e.g. 500k)"
+  ],
+  [
+   "Crediti −",
+   "Credits −"
+  ],
+  [
+   "Diario mensile",
+   "Monthly diary"
+  ],
+  [
+   "Dopo averla fatta, scrivi quanto hai speso davvero: MechVault confronta la tua fortuna con la media.",
+   "After you do one, enter what you really spent: MechVault compares your luck with the average."
+  ],
+  [
+   "Facoltativo: aggiungi i mech e le armi che hai. Stella, livello ed energia puoi lasciarli vuoti; se li scrivi, pianificatore e consigli diventano più precisi.",
+   "Optional: add the mechs and weapons you own. Star, level and energy can stay empty; if you fill them in, the planner and tips get more precise."
+  ],
+  [
+   "Fino a",
+   "Up to"
+  ],
+  [
+   "Fortuna: hai speso il {0} della media attesa.",
+   "Lucky: you spent {0} of the expected average."
+  ],
+  [
+   "Giorni rimasti",
+   "Days left"
+  ],
+  [
+   "Gli oggetti con la stella nel tuo hangar: ti avviso se vengono toccati da una patch o se rischiano un nerf prima che tu ci investa.",
+   "Starred items in your hangar: I warn you if a patch touches them or if they risk a nerf before you invest in them."
+  ],
+  [
+   "Hangar",
+   "Hangar"
+  ],
+  [
+   "Hangar vuoto: i consigli sotto usano tutti i mech e le armi del gioco.",
+   "Empty hangar: the tips below use every mech and weapon in the game."
+  ],
+  [
+   "Ho preso il premio",
+   "I got the prize"
+  ],
+  [
+   "I 5 mech più forti del gioco: aggiungi i tuoi per una squadra su misura.",
+   "The 5 strongest mechs in the game: add yours for a tailored lineup."
+  ],
+  [
+   "I tuoi 5 mech più forti al loro rango.",
+   "Your 5 strongest mechs at their rank."
+  ],
+  [
+   "Il mio hangar",
+   "My hangar"
+  ],
+  [
+   "Immagine salvata: {0}",
+   "Image saved: {0}"
+  ],
+  [
+   "Mech",
+   "Mech"
+  ],
+  [
+   "Mech (es. Orion)",
+   "Mech (e.g. Orion)"
+  ],
+  [
+   "Mech e armi dentro, separati da virgola (es. Redox, Skycracker 12)",
+   "Mechs and weapons inside, comma-separated (e.g. Redox, Skycracker 12)"
+  ],
+  [
+   "Mech nemico (es. Voidghost)",
+   "Enemy mech (e.g. Voidghost)"
+  ],
+  [
+   "Mech non trovato.",
+   "Mech not found."
+  ],
+  [
+   "Mech o arma",
+   "Mech or weapon"
+  ],
+  [
+   "Mech o arma (es. Redox, Skycracker 12)",
+   "Mech or weapon (e.g. Redox, Skycracker 12)"
+  ],
+  [
+   "MechVault",
+   "MechVault"
+  ],
+  [
+   "Mese",
+   "Month"
+  ],
+  [
+   "Meta",
+   "Meta"
+  ],
+  [
+   "Mi servono",
+   "I need"
+  ],
+  [
+   "Modifica",
+   "Edit"
+  ],
+  [
+   "Ne ho",
+   "I have"
+  ],
+  [
+   "Nella media: niente di speciale.",
+   "About average: nothing special."
+  ],
+  [
+   "Nerf",
+   "Nerf"
+  ],
+  [
+   "Nessun obiettivo in {0}: la spesa non sposta niente, ma resta una spesa.",
+   "No goals in {0}: the purchase doesn't delay anything, but it's still spending."
+  ],
+  [
+   "Nessun oggetto osservato: premi ☆ accanto a un oggetto del tuo hangar.",
+   "No watched items: press ☆ next to an item in your hangar."
+  ],
+  [
+   "Non ce la fai: ti mancherebbero ~{0} {1}.",
+   "You won't make it: you'd be ~{0} {1} short."
+  ],
+  [
+   "Non conviene: vale solo il {0} di quello che costa.",
+   "Not worth it: it's worth only {0} of its price."
+  ],
+  [
+   "Non lo conosco.",
+   "I don't know it."
+  ],
+  [
+   "Non riesco a salvare l'immagine.",
+   "Can't save the image."
+  ],
+  [
+   "Novità",
+   "New"
+  ],
+  [
+   "Offerte a tempo e pacchetti: quanto valgono davvero in giorni di grind al tuo ritmo, contando solo i mech e le armi che useresti e che non hai già.",
+   "Limited offers and bundles: what they're really worth in days of grind at your pace, counting only the mechs and weapons you'd use and don't already own."
+  ],
+  [
+   "Ordine: prima ciò che migliora di più per ogni giorno di grind. I blueprint non sono contati nei giorni.",
+   "Order: what improves the most per day of grind comes first. Blueprints aren't counted in the days."
+  ],
+  [
+   "Osserva i nerf",
+   "Watch for nerfs"
+  ],
+  [
+   "Osservati",
+   "Watched"
+  ],
+  [
+   "Per le armi il numero dopo il nome è l'energia (es. Skycracker 12). La stella ★ accanto al nome mette l'oggetto in osservazione per i nerf.",
+   "For weapons the number after the name is the energy (e.g. Skycracker 12). The ★ next to the name watches the item for nerfs."
+  ],
+  [
+   "Pianificatore potenziamenti",
+   "Upgrade planner"
+  ],
+  [
+   "Più a rischio adesso",
+   "Most at risk right now"
+  ],
+  [
+   "Previsione evento",
+   "Event forecast"
+  ],
+  [
+   "Prezzo",
+   "Price"
+  ],
+  [
+   "Prima di spendere: di quanto slittano i tuoi obiettivi.",
+   "Before you spend: how much your goals slip."
+  ],
+  [
+   "Punti evento",
+   "Event points"
+  ],
+  [
+   "Quanto (es. 2.000)",
+   "Amount (e.g. 2,000)"
+  ],
+  [
+   "Quanto hai guadagnato e speso ogni mese, letto dai tuoi saldi.",
+   "How much you earned and spent each month, read from your balances."
+  ],
+  [
+   "Registro patch",
+   "Patch log"
+  ],
+  [
+   "Rischio nerf",
+   "Nerf risk"
+  ],
+  [
+   "Rischio nerf {0}: {1}",
+   "Nerf risk {0}: {1}"
+  ],
+  [
+   "Ritmo sconosciuto: gioca qualche partita e calcolo i giorni.",
+   "Unknown pace: play a few matches and I'll work out the days."
+  ],
+  [
+   "Ritmo sconosciuto: gioca qualche partita e lo calcolo.",
+   "Unknown pace: play a few matches and I'll work it out."
+  ],
+  [
+   "Salva nello storico",
+   "Save to history"
+  ],
+  [
+   "Scelte tra le armi del tuo hangar.",
+   "Picked from the weapons in your hangar."
+  ],
+  [
+   "Scelte tra tutte le armi: aggiungi le tue all'hangar per vedere solo quelle.",
+   "Picked from all weapons: add yours to the hangar to see only those."
+  ],
+  [
+   "Scrivi cosa contiene l'offerta.",
+   "Enter what the offer contains."
+  ],
+  [
+   "Scrivi il mech che ti dà più fastidio.",
+   "Enter the mech that bothers you most."
+  ],
+  [
+   "Scrivi quanto hai speso.",
+   "Enter how much you spent."
+  ],
+  [
+   "Scrivi quanto ti serve e quanti giorni mancano.",
+   "Enter how much you need and how many days are left."
+  ],
+  [
+   "Scrivi quanto vorresti spendere.",
+   "Enter how much you'd like to spend."
+  ],
+  [
+   "Scrivi un mech per vedere le armi che gli stanno meglio.",
+   "Enter a mech to see the weapons that suit it best."
+  ],
+  [
+   "Se compro oggi…",
+   "If I buy today…"
+  ],
+  [
+   "Serie attuale: {0} giorni senza spese vietate · record: {1}.",
+   "Current streak: {0} days without forbidden spending · record: {1}."
+  ],
+  [
+   "Servirebbero ~{0} {1} al giorno. Non comprarli per paura di perderli: gli eventi tornano.",
+   "You'd need ~{0} {1} per day. Don't buy them out of fear of missing out: events come back."
+  ],
+  [
+   "Sfortuna: hai speso {0} volte la media attesa.",
+   "Unlucky: you spent {0} times the expected average."
+  ],
+  [
+   "Soldi veri",
+   "Real money"
+  ],
+  [
+   "Soldi veri: ogni unità di valuta ti risparmia ~{0} di grind.",
+   "Real money: each unit of currency saves you ~{0} of grind."
+  ],
+  [
+   "Speso (es. 4.000)",
+   "Spent (e.g. 4,000)"
+  ],
+  [
+   "Squadra consigliata",
+   "Recommended lineup"
+  ],
+  [
+   "Storico delle mie Crate Rush",
+   "My Crate Rush history"
+  ],
+  [
+   "Ti costa ~{0} di grind e ti dà ~{1}.",
+   "It costs you ~{0} of grind and gives you ~{1}."
+  ],
+  [
+   "Vale ~{0} di grind.",
+   "Worth ~{0} of grind."
+  ],
+  [
+   "Vale ~{0} di grind. Decidi tu se il tuo tempo vale questo prezzo: i soldi spesi non tornano.",
+   "Worth ~{0} of grind. You decide if your time is worth this price: money spent doesn't come back."
+  ],
+  [
+   "Valutatore offerte",
+   "Offer evaluator"
+  ],
+  [
+   "adatta a un {0}",
+   "suits a {0}"
+  ],
+  [
+   "alto",
+   "high"
+  ],
+  [
+   "appena buffato ({0}): i buff forti spesso vengono ritoccati",
+   "just buffed ({0}): big buffs often get toned down"
+  ],
+  [
+   "appena nerfato ({0})",
+   "just nerfed ({0})"
+  ],
+  [
+   "appena uscito e già in cima: le novità forti spesso vengono ritoccate",
+   "just released and already on top: strong new items often get toned down"
+  ],
+  [
+   "arriva sui supporti alle spalle",
+   "reaches supports in the backline"
+  ],
+  [
+   "basso",
+   "low"
+  ],
+  [
+   "buona in generale",
+   "good overall"
+  ],
+  [
+   "ce l'hai",
+   "you own it"
+  ],
+  [
+   "controllo",
+   "control"
+  ],
+  [
+   "danno",
+   "damage"
+  ],
+  [
+   "dominante nel meta",
+   "dominant in the meta"
+  ],
+  [
+   "liv.",
+   "lvl"
+  ],
+  [
+   "lo abbatte dopo lo scudo",
+   "takes it down after the shield"
+  ],
+  [
+   "lo blocca anche se scappa",
+   "locks it down even if it runs"
+  ],
+  [
+   "lo disattiva prima che si salvi",
+   "disables it before it escapes"
+  ],
+  [
+   "media attesa {0}",
+   "expected average {0}"
+  ],
+  [
+   "medio",
+   "medium"
+  ],
+  [
+   "mobilità",
+   "mobility"
+  ],
+  [
+   "molto forte ({0}/100)",
+   "very strong ({0}/100)"
+  ],
+  [
+   "nel tuo hangar",
+   "in your hangar"
+  ],
+  [
+   "niente fa pensare a un nerf",
+   "nothing points to a nerf"
+  ],
+  [
+   "non preso",
+   "not won"
+  ],
+  [
+   "preso",
+   "won"
+  ],
+  [
+   "punisce chi supporta la squadra",
+   "punishes team supports"
+  ],
+  [
+   "punti",
+   "points"
+  ],
+  [
+   "regge il suo danno",
+   "tanks its damage"
+  ],
+  [
+   "resiste ai suoi effetti",
+   "resists its effects"
+  ],
+  [
+   "sconosciuto",
+   "unknown"
+  ],
+  [
+   "sinergia con {0}",
+   "synergy with {0}"
+  ],
+  [
+   "sopravvivenza",
+   "survival"
+  ],
+  [
+   "squadra",
+   "team"
+  ],
+  [
+   "tra i più forti del gioco ({0}/100)",
+   "among the strongest in the game ({0}/100)"
+  ],
+  [
+   "{0} A-coin = ~{1} di grind.",
+   "{0} A-coins = ~{1} of grind."
+  ],
+  [
+   "{0} Crate Rush a {1}: spesi {2} {1}, premio preso {3} volte.",
+   "{0} Crate Rush with {1}: spent {2} {1}, prize won {3} times."
+  ],
+  [
+   "{0} ce l'hai già nel tuo hangar: è un doppione e non vale niente.",
+   "You already have {0} in your hangar: it's a duplicate and worth nothing."
+  ],
+  [
+   "{0} costi mancanti",
+   "{0} costs missing"
+  ],
+  [
+   "{0} crediti = ~{1} di grind.",
+   "{0} credits = ~{1} of grind."
+  ],
+  [
+   "{0} crediti · {1} A-coin · {2} blueprint",
+   "{0} credits · {1} A-coins · {2} blueprints"
+  ],
+  [
+   "{0} energia",
+   "{0} energy"
+  ],
+  [
+   "{0} {1} = ~{2} di grind buttati.",
+   "{0} {1} = ~{2} of grind thrown away."
+  ],
+  [
+   "{0}: ce l'hai già, doppione: vale 0.",
+   "{0}: you already have it, duplicate: worth 0."
+  ],
+  [
+   "{0}: da {1} a {2}.",
+   "{0}: from {1} to {2}."
+  ],
+  [
+   "{0}: fascia {1}, ma non conosco il prezzo nel Gear Hub: non è contato.",
+   "{0}: tier {1}, but I don't know its Gear Hub price: not counted."
+  ],
+  [
+   "{0}: fascia {1}, nel Gear Hub {2} {3}, vale ~{4} di grind per te.",
+   "{0}: tier {1}, {2} {3} in the Gear Hub, worth ~{4} of grind to you."
+  ],
+  [
+   "{0}: non lo conosco, non è contato.",
+   "{0}: I don't know it, not counted."
+  ],
+  [
+   "{0}: non lo riconosco",
+   "{0}: not recognized"
+  ],
+  [
+   "{0}: non lo riconosco, l'ho aggiunto lo stesso.",
+   "{0}: not recognized, added anyway."
+  ],
+  [
+   "{0}: rarità sconosciuta",
+   "{0}: unknown rarity"
+  ],
+  [
+   "{0}: rischio nerf {1}.",
+   "{0}: nerf risk {1}."
+  ],
+  [
+   "{0}: scrivi l'energia (es. {0} 12) per pianificarla",
+   "{0}: enter the energy (e.g. {0} 12) to plan it"
+  ],
+  [
+   "{0}: scrivi stella e livello per pianificarlo",
+   "{0}: enter star and level to plan it"
+  ],
+  [
+   "{0}: {1}, {2} energia per le armi. {3}",
+   "{0}: {1}, {2} weapon energy. {3}"
+  ],
+  [
+   "~{0} · pronto in ~{1}",
+   "~{0} · ready in ~{1}"
+  ],
+  [
+   "★  livello",
+   "★  level"
+  ],
+  [
+   "Novità: il mio hangar, pianificatore potenziamenti, meta con rischio nerf e counter, valutatore offerte e previsione eventi sono solo in MechVault 2.x. Scaricalo da mechvault.github.io: i tuoi dati vengono importati da soli.",
+   "New: my hangar, upgrade planner, meta with nerf risk and counters, offer evaluator and event forecast are only in MechVault 2.x. Get it from mechvault.github.io: your data is imported automatically."
   ]
  ]
 }

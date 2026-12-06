@@ -31,7 +31,7 @@ public sealed class WindowsPlatform : IGamePlatform
 
     public GameHandle? FindGame(string pattern) => GamePlatform.FindByProcessName(pattern, true);
 
-    public async Task<Dictionary<string, double>> ReadBalances(GameHandle g)
+    public async Task<Dictionary<string, AmountRead>> ReadBalances(GameHandle g)
     {
         if (_ocr is null || g.Window == 0) return new();
         var shot = await Task.Run(() => Capture(g.Window));

@@ -24,10 +24,16 @@ public static class Autostart
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     static void SetWindows(bool on)
     {
-        using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
-            if (k.GetValue(Name) is not null) k.DeleteValue(Name);
         var lnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), Name + ".lnk");
-        if (!on) { if (File.Exists(lnk)) File.Delete(lnk); return; }
+        if (on) WriteShortcut(lnk);
+        else if (File.Exists(lnk)) File.Delete(lnk);
+        using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
+        if (k.GetValue(Name) is not null) k.DeleteValue(Name);
+    }
+
+    [System.Runtime.Versioning.SupportedOSPlatform("windows")]
+    static void WriteShortcut(string lnk)
+    {
         var t = Type.GetTypeFromProgID("WScript.Shell") ?? throw new InvalidOperationException("WScript.Shell");
         var sh = Activator.CreateInstance(t)!;
         try

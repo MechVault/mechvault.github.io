@@ -10,7 +10,7 @@
     <RootNamespace>MechVault.App</RootNamespace>
     <ApplicationIcon>Assets\mechvault.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <Version>2.1.1</Version>
+    <Version>2.1.2</Version>
     <Product>MechVault</Product>
     <Description>Resource planner for Mech Arena</Description>
     <Copyright>MechVault contributors</Copyright>
@@ -19,6 +19,7 @@
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <PublishTrimmed>true</PublishTrimmed>
     <TrimMode>partial</TrimMode>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
   </PropertyGroup>
   <PropertyGroup Condition="$(TargetFramework.Contains('windows'))">

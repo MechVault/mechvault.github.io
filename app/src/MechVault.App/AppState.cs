@@ -7,7 +7,7 @@ public sealed class AppState
 {
     public static AppState I { get; private set; } = null!;
 
-    public const string Version = "2.1.1";
+    public const string Version = "2.1.2";
 
     public AppPaths Paths { get; }
     public Env Env { get; }

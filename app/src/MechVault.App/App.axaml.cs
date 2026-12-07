@@ -39,6 +39,7 @@ public partial class App : Application, IBalanceHost
     {
         if (ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime life) { base.OnFrameworkInitializationCompleted(); return; }
         _life = life;
+        life.ShutdownRequested += (_, _) => { try { S.Save(); } catch { } Main?.AllowClose(); };
         AppState.Create(this);
         Updater.CleanupOld(Updater.InstallRoot());
         if (!S.LiquidGlass)

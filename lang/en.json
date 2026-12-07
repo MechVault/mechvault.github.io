@@ -1115,8 +1115,8 @@
    "Rate: play a match and I'll work it out myself"
   ],
   [
-   " · esclusi {0} guadagni una tantum",
-   " · {0} one-off gains left out"
+   " · {0} giorni eccezionali contati solo in parte",
+   " · {0} exceptional days only partly counted"
   ],
   [
    "1 giorno di dati",
@@ -2565,6 +2565,66 @@
   [
    "Novità: il mio hangar, pianificatore potenziamenti, meta con rischio nerf e counter, valutatore offerte e previsione eventi sono solo in MechVault 2.x. Scaricalo da mechvault.github.io: i tuoi dati vengono importati da soli.",
    "New: my hangar, upgrade planner, meta with nerf risk and counters, offer evaluator and event forecast are only in MechVault 2.x. Get it from mechvault.github.io: your data is imported automatically."
+  ],
+  [
+   "(stelle non scritte: conto ★1)",
+   "(no stars given: counting ★1)"
+  ],
+  [
+   "Mech e armi dentro con le stelle (es. Fortshell 4★, Skycracker 12 3★)",
+   "Mechs and weapons inside, with stars (e.g. Fortshell 4★, Skycracker 12 3★)"
+  ],
+  [
+   "Offerte a soldi veri, pacchetti e offerte di potenziamento: quanto valgono davvero in giorni di grind al tuo ritmo, contando solo i mech e le armi che useresti e che non hai già a quel livello.",
+   "Real-money offers, bundles and upgrade offers: what they're really worth in days of grind at your pace, counting only the mechs and weapons you'd use and don't already have at that level."
+  ],
+  [
+   "Ogni unità di valuta pagata ti risparmia ~{0} di grind.",
+   "Each unit of currency you pay saves you ~{0} of grind."
+  ],
+  [
+   "Per un'offerta di potenziamento scrivi l'oggetto con le stelle a cui arriva: se è nel tuo hangar conto solo la differenza.",
+   "For an upgrade offer, enter the item with the stars it reaches: if it's in your hangar I only count the difference."
+  ],
+  [
+   "Prezzo in soldi veri (es. 9,99)",
+   "Real-money price (e.g. 9.99)"
+  ],
+  [
+   "build provata dai giocatori",
+   "tried by players"
+  ],
+  [
+   "da ★{0} a ★{1}: {2} crediti e {3} A-coin di potenziamenti",
+   "★{0} to ★{1}: {2} credits and {3} A-coins of upgrades"
+  ],
+  [
+   "prezzo nel Gear Hub sconosciuto",
+   "Gear Hub price unknown"
+  ],
+  [
+   "scrivi l'energia (es. {0} 12) per contare le stelle",
+   "enter the energy (e.g. {0} 12) to count the stars"
+  ],
+  [
+   "vale ~{0} di grind per te.",
+   "worth ~{0} of grind to you."
+  ],
+  [
+   "{0} {1} nel Gear Hub",
+   "{0} {1} in the Gear Hub"
+  ],
+  [
+   "{0} ★{1}, fascia {2}",
+   "{0} ★{1}, tier {2}"
+  ],
+  [
+   "{0}: potenziamento a ★{1}, fascia {2}",
+   "{0}: upgrade to ★{1}, tier {2}"
+  ],
+  [
+   "{0} {1} nel Gear Hub a ★{2}, meno i potenziamenti che mancano",
+   "{0} {1} in the Gear Hub at ★{2}, minus the missing upgrades"
   ]
  ]
 }

@@ -585,20 +585,14 @@
         <Border x:Name="OfferCard" Classes="card" Margin="0,14,0,0">
           <StackPanel>
             <TextBlock Text="Valutatore offerte" FontSize="20" FontWeight="SemiBold"/>
-            <TextBlock Classes="soft wrap" Margin="0,8,0,0" Text="Offerte a tempo e pacchetti: quanto valgono davvero in giorni di grind al tuo ritmo, contando solo i mech e le armi che useresti e che non hai già."/>
-            <Grid Margin="0,14,0,0" ColumnDefinitions="140,Auto,*">
-              <TextBox x:Name="OfPrice" Watermark="Prezzo"/>
-              <StackPanel x:Name="OfPriceCur" Grid.Column="1" Orientation="Horizontal" Margin="10,6,0,0">
-                <RadioButton Tag="acoins" Content="A-coin" GroupName="ofcur" IsChecked="True" Classes="pill"/>
-                <RadioButton Tag="credits" Content="Crediti" GroupName="ofcur" Classes="pill"/>
-                <RadioButton Tag="money" Content="Soldi veri" GroupName="ofcur" Classes="pill"/>
-              </StackPanel>
-            </Grid>
+            <TextBlock Classes="soft wrap" Margin="0,8,0,0" Text="Offerte a soldi veri, pacchetti e offerte di potenziamento: quanto valgono davvero in giorni di grind al tuo ritmo, contando solo i mech e le armi che useresti e che non hai già a quel livello."/>
+            <TextBox x:Name="OfPrice" Margin="0,14,0,0" Width="220" HorizontalAlignment="Left" Watermark="Prezzo in soldi veri (es. 9,99)"/>
             <Grid Margin="0,10,0,0" ColumnDefinitions="*,12,*">
               <TextBox x:Name="OfCred" Watermark="Crediti dentro (es. 500k)"/>
               <TextBox x:Name="OfAc" Grid.Column="2" Watermark="A-coin dentro"/>
             </Grid>
-            <TextBox x:Name="OfItems" Margin="0,10,0,0" Watermark="Mech e armi dentro, separati da virgola (es. Redox, Skycracker 12)"/>
+            <TextBox x:Name="OfItems" Margin="0,10,0,0" Watermark="Mech e armi dentro con le stelle (es. Fortshell 4★, Skycracker 12 3★)"/>
+            <TextBlock Classes="faint wrap" FontSize="12" Margin="4,6,0,0" Text="Per un'offerta di potenziamento scrivi l'oggetto con le stelle a cui arriva: se è nel tuo hangar conto solo la differenza."/>
             <Border x:Name="OfBox" CornerRadius="20" Padding="18,14" Margin="0,14,0,0" Background="#0FFFFFFF" BorderBrush="#1AFFFFFF" BorderThickness="1">
               <StackPanel>
                 <TextBlock x:Name="OfVerdict" FontSize="18" FontWeight="SemiBold" Classes="wrap"/>
@@ -620,25 +614,6 @@
               </StackPanel>
             </Grid>
             <TextBlock x:Name="SpLines" Classes="soft wrap" Margin="0,12,0,0" LineHeight="21"/>
-          </StackPanel>
-        </Border>
-
-        <Border x:Name="EventCard" Classes="card" Margin="0,14,0,0">
-          <StackPanel>
-            <TextBlock Text="Previsione evento" FontSize="20" FontWeight="SemiBold"/>
-            <TextBlock Classes="soft wrap" Margin="0,8,0,0" Text="Ce la fai a finire un evento in tempo? Scrivi quanto ti serve, quanto hai e quanti giorni mancano. Per crediti e A-coin il ritmo lo prendo dai tuoi saldi."/>
-            <Grid Margin="0,14,0,0" ColumnDefinitions="*,10,*,10,*,10,*">
-              <TextBox x:Name="EvNeed" Watermark="Mi servono"/>
-              <TextBox x:Name="EvHave" Grid.Column="2" Watermark="Ne ho"/>
-              <TextBox x:Name="EvRate" Grid.Column="4" Watermark="Al giorno (vuoto = mio ritmo)"/>
-              <TextBox x:Name="EvDays" Grid.Column="6" Watermark="Giorni rimasti"/>
-            </Grid>
-            <StackPanel x:Name="EvCur" Orientation="Horizontal" Margin="0,10,0,0">
-              <RadioButton Tag="credits" Content="Crediti" GroupName="evcur" IsChecked="True" Classes="pill"/>
-              <RadioButton Tag="acoins" Content="A-coin" GroupName="evcur" Classes="pill"/>
-              <RadioButton Tag="other" Content="Punti evento" GroupName="evcur" Classes="pill"/>
-            </StackPanel>
-            <TextBlock x:Name="EvResult" Classes="soft wrap" Margin="0,12,0,0" LineHeight="21"/>
           </StackPanel>
         </Border>
 

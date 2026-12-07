@@ -1,10 +1,10 @@
-Redox S97
-Deathwalker S95
 Voidghost S92
 Fortshell S91
 Citadel S88
-Outlaw S85
+Outlaw S87
+Redox S82
 Nomad S81
+Deathwalker S80
 Parasite S80
 Surge S80
 Lacewing S79

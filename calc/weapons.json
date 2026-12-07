@@ -62,6 +62,6 @@
   "Compound Beam": { "rarity": "Legendary", "type": "Beam", "g": 76, "en": "Recent top-tier beam.", "it": "Raggio recente di fascia alta." },
   "Versa": { "rarity": "Legendary", "type": "Assault", "g": 76, "en": "Recent top-tier flexible weapon.", "it": "Arma flessibile recente di fascia alta." },
   "Bouncecritter": { "rarity": "Legendary", "type": "Barrage", "g": 74, "en": "Bouncing area damage, strong around cover.", "it": "Danno ad area che rimbalza, forte vicino alle coperture." },
-  "Skycracker": { "rarity": "Legendary", "type": "Missile", "g": 66, "en": "New (Dec 2026): fragment missile with bonus splash damage in a 15 m area; the 10 s reload makes it a chip-damage support weapon, best on Orion or Tailsting.", "it": "Nuova (dic 2026): missile a frammenti con danno extra ad area di 15 m; la ricarica di 10 s la rende un’arma di supporto da danno costante, meglio su Orion o Tailsting." }
+  "Skycracker": { "rarity": "Legendary", "type": "Missile", "g": 66, "en": "New (Dec 2026): fragment missile with bonus splash damage in a 15 m area; the 10 s reload makes it a chip-damage support weapon.", "it": "Nuova (dic 2026): missile a frammenti con danno extra ad area di 15 m; la ricarica di 10 s la rende un’arma di supporto da danno costante." }
  }
 }

@@ -162,7 +162,7 @@ function Restart-App {
   $script:app.Shutdown()
 }
 
-$script:AppVersion = '1.2.0'
+$script:AppVersion = '1.2.1'
 $script:UpdateBase = if ($env:MECHVAULT_UPDATE_BASE) { $env:MECHVAULT_UPDATE_BASE } else { 'https://mechvault.github.io' }
 $script:UpdateFetch = @'
 param($base, $cur)
@@ -516,15 +516,12 @@ function Get-AutoRateInfo([string]$cur) {
   if (-not $fg.Count) { return $none }
   $first = ([datetime]$fg[0].t).Date
   $start = if ($first -gt $winStart) { $first } else { $winStart }
-  $gains = @($ev | Where-Object { $_.kind -eq 'gain' -and ([datetime]$_.t).Date -ge $start } | ForEach-Object { [double]$_.delta } | Sort-Object)
-  $cap = [double]::MaxValue
-  if ($gains.Count -ge 4) { $cap = 10 * [math]::Max(1.0, $gains[[int][math]::Floor(($gains.Count - 1) / 2)]) }
   $net = @{}; $bonus = 0; $mis = @{}
   $mBudget = if ($cur -eq 'credits') { [double]$script:Data.missionCredits } else { [double]$script:Data.missionAcoins }
   foreach ($e in $ev) {
     $t = ([datetime]$e.t).Date
     if ($t -lt $start) { continue }
-    if ($e.kind -eq 'gain' -and ([double]$e.delta -gt $cap -or [double]$e.delta -gt $(if ($cur -eq 'credits') { 5000000 } else { 100000 }))) { $bonus++; continue }
+    if ($e.kind -eq 'gain' -and [double]$e.delta -gt $(if ($cur -eq 'credits') { 5000000 } else { 100000 })) { $bonus++; continue }
     if (-not $net.ContainsKey($t) -and ($e.kind -eq 'gain' -or $e.kind -eq 'mission')) { $net[$t] = 0.0; $mis[$t] = 0.0 }
     if ($e.kind -eq 'gain') { $net[$t] += [double]$e.delta }
     elseif ($e.kind -eq 'mission') {
@@ -540,10 +537,14 @@ function Get-AutoRateInfo([string]$cur) {
     $avg = ($full | ForEach-Object { $net[$_] } | Measure-Object -Average).Average
     if ($net[$today] -lt $avg) { $use = $full }
   }
+  $pos = @($use | ForEach-Object { [double]$net[$_] } | Where-Object { $_ -gt 0 } | Sort-Object)
+  $dayCap = if ($pos.Count -ge 4) { 3 * $pos[[int][math]::Floor(($pos.Count - 1) / 2)] } else { [double]::MaxValue }
   $sw = 0.0; $sv = 0.0
   foreach ($d in $use) {
+    $v = [double]$net[$d]
+    if ($v -gt $dayCap) { $bonus++; $v = $dayCap }
     $w = [math]::Pow(0.5, ($today - $d).TotalDays / 7.0)
-    $sw += $w; $sv += $w * $net[$d]
+    $sw += $w; $sv += $w * $v
   }
   $perDay = $sv / $sw
   if ($perDay -le 0) { return @{ v = 0.0; days = $use.Count; freq = 0.0; perDay = $perDay; bonus = $bonus; negative = $true } }
@@ -574,7 +575,7 @@ function Format-AutoRate([string]$cur) {
   if ($a.v -le 0) { return (T '{0}: ancora nessun guadagno registrato.' $name) }
   $dd = if ($a.days -eq 1) { T '1 giorno di dati' } else { T '{0} giorni di dati' $a.days }
   $txt = T '{0}: ~{1} al giorno · {2} per giorno giocato · giochi {3} giorni su 7 · {4}' $name (Fmt $a.v) (Fmt $a.perDay) (([math]::Round($a.freq * 7, 1)).ToString('0.#', $script:IT)) $dd
-  if ($a.bonus -gt 0) { $txt += T ' · esclusi {0} guadagni una tantum' $a.bonus }
+  if ($a.bonus -gt 0) { $txt += T ' · {0} giorni eccezionali contati solo in parte' $a.bonus }
   if ($a.partial) { $txt += T ' (solo oggi: si assesta nei prossimi giorni)' }
   $txt
 }

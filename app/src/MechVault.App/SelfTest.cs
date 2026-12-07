@@ -32,18 +32,14 @@ static class SelfTest
                 Save(main.Content as Control, Path.Combine(outDir, page.Replace("Page", "").ToLowerInvariant() + ".png"));
             }
             main.ShowPage("PageTools");
-            main.OfItems.Text = "Fortshell, Skycracker 12, Hellfire 16"; main.OfAc.Text = "500"; main.OfPrice.Text = "2000";
+            main.OfItems.Text = "Fortshell 5★, Skycracker 12 5★, Citadel 3★, Hellfire 16 2★"; main.OfAc.Text = "500"; main.OfPrice.Text = "19,99";
             main.SpAmount.Text = "300000";
-            main.EvNeed.Text = "5000"; main.EvHave.Text = "1200"; main.EvRate.Text = "250"; main.EvDays.Text = "10";
             await Task.Delay(500);
             main.OfferCard.BringIntoView();
             await Task.Delay(300);
             Save(main.Content as Control, Path.Combine(outDir, "offer.png"));
-            main.EventCard.BringIntoView();
-            await Task.Delay(300);
-            Save(main.Content as Control, Path.Combine(outDir, "event.png"));
             main.ShowPage("PageHangar");
-            main.BdMech.Text = "Orion";
+            main.BdMech.Text = "Mimicker";
             await Task.Delay(400);
             Save(main.Content as Control, Path.Combine(outDir, "hangar2.png"));
             main.ShowPage("PageMeta");

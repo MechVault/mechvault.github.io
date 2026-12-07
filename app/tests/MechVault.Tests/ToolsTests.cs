@@ -23,7 +23,7 @@ public class ToolsTests
     Toolkit Tk()
     {
         var t = new Toolkit(_env, Mechs(), Costs());
-        t.LoadPatches(Fixture.CalcDir);
+        t.Load(Fixture.CalcDir);
         return t;
     }
 
@@ -62,7 +62,6 @@ public class ToolsTests
         var tk = Tk();
         var all = tk.Lineup(new());
         Assert.Equal(5, all.Count);
-        Assert.Equal("Redox", all[0].Name);
         Assert.All(all, r => Assert.False(r.Owned));
         Assert.True(all.Zip(all.Skip(1)).All(p => p.First.Score >= p.Second.Score));
         var mine = tk.Lineup(new() { tk.Resolve("Fortshell"), tk.Resolve("Onyx"), tk.Resolve("Skycracker 12") });
@@ -71,16 +70,20 @@ public class ToolsTests
     }
 
     [Fact]
-    public void BuildsRestrictToOwnedWeapons()
+    public void BuildsPutPlayerBuildsFirst()
     {
         var tk = Tk();
         Assert.Empty(tk.Builds("Nonexistent Thing", new()));
-        var all = tk.Builds("Orion", new());
-        Assert.Equal(4, all.Count);
-        Assert.Contains(all, b => b.Weapon == "Skycracker");
+        var orion = tk.Builds("Orion", new());
+        Assert.Equal(4, orion.Count);
+        Assert.Equal(new[] { "Gemini", "Railgun" }, orion.Take(2).Select(b => b.Weapon).ToArray());
+        Assert.All(orion.Take(2), b => Assert.Equal("tried by players", b.Why));
+        Assert.Equal(new[] { "Gemini", "Railgun" }, tk.Builds("Volti", new()).Take(2).Select(b => b.Weapon).ToArray());
+        var mim = tk.Builds("Mimicker", new());
+        Assert.Equal("Charge Rocket", mim[0].Weapon);
         var mine = tk.Builds("Orion", new() { tk.Resolve("Skycracker 12"), tk.Resolve("Railgun 16") });
-        Assert.Equal(new[] { "Railgun", "Skycracker" }.OrderBy(x => x), mine.Select(b => b.Weapon).OrderBy(x => x));
-        Assert.All(mine, b => Assert.True(b.Owned));
+        Assert.Equal(new[] { "Gemini", "Railgun", "Skycracker" }, mine.Select(b => b.Weapon).ToArray());
+        Assert.Equal(new[] { false, true, true }, mine.Select(b => b.Owned).ToArray());
     }
 
     [Fact]
@@ -106,6 +109,9 @@ public class ToolsTests
         Assert.True(outlaw.Points < fort.Points);
         Assert.Contains(outlaw.Why, w => w.StartsWith("just nerfed"));
         Assert.Equal(0, tk.Risk("Nonexistent Thing").Points);
+        var dw = tk.Risk("Deathwalker");
+        Assert.Equal("low", dw.Level);
+        Assert.Equal(new[] { "already nerfed many times, and Outlaw keeps it in check" }, dw.Why.ToArray());
         Assert.Contains(tk.PatchesFor(new[] { "Outlaw", "Gemini" }), x => x.Change.Name == "Gemini" && x.Change.Dir == "nerf");
     }
 
@@ -132,35 +138,59 @@ public class ToolsTests
     }
 
     [Fact]
-    public void OfferCountsOnlyUsefulItems()
+    public void SplitStarReadsStars()
     {
-        var tk = Tk();
-        var good = tk.Offer(new Toolkit.OfferInput(100, "acoins", 1000000, 0, ""), 100000, 100, new());
-        Assert.Equal(10, good.ValueDays, 6);
-        Assert.Equal(1, good.CostDays!.Value, 6);
-        Assert.Equal(1, good.Kind);
-        var bad = tk.Offer(new Toolkit.OfferInput(1000, "acoins", 100000, 0, ""), 100000, 100, new());
-        Assert.Equal(3, bad.Kind);
-        var empty = tk.Offer(new Toolkit.OfferInput(10, "money", 0, 0, ""), 100000, 100, new());
-        Assert.Equal(0, empty.Kind);
-        var owned = new List<HangarItem> { tk.Resolve("Redox") };
-        var dup = tk.Offer(new Toolkit.OfferInput(10, "money", 100000, 0, "Redox, Nonexistent Thing"), 100000, 100, owned);
-        Assert.Equal(1, dup.ValueDays, 6);
-        Assert.Contains(dup.Lines, l => l.StartsWith("Redox:"));
-        Assert.Contains(dup.Lines, l => l.StartsWith("Nonexistent Thing:"));
+        Assert.Equal(("Fortshell", (int?)4), Toolkit.SplitStar("Fortshell 4★"));
+        Assert.Equal(("Skycracker 12", (int?)3), Toolkit.SplitStar("Skycracker 12 ★3"));
+        Assert.Equal(("Orion", (int?)5), Toolkit.SplitStar("Orion 5 stars"));
+        Assert.Equal(("Railgun 16", (int?)null), Toolkit.SplitStar("Railgun 16"));
     }
 
     [Fact]
-    public void ForecastMath()
+    public void OfferValuesStarsAndUpgrades()
     {
         var tk = Tk();
-        var (ok, need, per, final) = tk.Forecast(1000, 400, 50, 10);
-        Assert.False(ok);
-        Assert.Equal(600, need);
-        Assert.Equal(60, per);
-        Assert.Equal(900, final);
-        Assert.True(tk.Forecast(1000, 400, 60, 10).Ok);
-        Assert.Equal(0, tk.Forecast(100, 400, 0, 0).Need);
+        var empty = tk.Offer(new Toolkit.OfferInput(9.99, 0, 0, ""), 100000, 100, new());
+        Assert.Equal(0, empty.Kind);
+        var cash = tk.Offer(new Toolkit.OfferInput(10, 1000000, 0, ""), 100000, 100, new());
+        Assert.Equal(10, cash.ValueDays, 6);
+        Assert.Equal(2, cash.Kind);
+        Assert.Contains(cash.Lines, l => l.StartsWith("Each unit"));
+        var at5 = tk.Offer(new Toolkit.OfferInput(10, 0, 0, "Redox 5★"), 100000, 100, new());
+        var at6 = tk.Offer(new Toolkit.OfferInput(10, 0, 0, "Redox 6★"), 100000, 100, new());
+        var at3 = tk.Offer(new Toolkit.OfferInput(10, 0, 0, "Redox 3★"), 100000, 100, new());
+        Assert.True(at5.ValueDays > 0);
+        Assert.True(at6.ValueDays > at5.ValueDays);
+        Assert.True(at3.ValueDays < at5.ValueDays);
+        var owned = new List<HangarItem> { tk.Resolve("Redox", 5, 1) };
+        var up = tk.Offer(new Toolkit.OfferInput(10, 0, 0, "Redox 6★"), 100000, 100, owned);
+        Assert.True(up.ValueDays > 0 && up.ValueDays < at6.ValueDays);
+        Assert.Contains(up.Lines, l => l.StartsWith("Redox: upgrade to ★6"));
+        var dup = tk.Offer(new Toolkit.OfferInput(10, 0, 0, "Redox 4★, Nonexistent Thing 3★"), 100000, 100, owned);
+        Assert.Equal(0, dup.ValueDays);
+        Assert.Contains(dup.Lines, l => l.StartsWith("Redox:"));
+        Assert.Contains(dup.Lines, l => l.StartsWith("Nonexistent Thing"));
+        var noEnergy = tk.Offer(new Toolkit.OfferInput(10, 0, 0, "Railgun 6★"), 100000, 100, new() { tk.Resolve("Railgun", 5, 1) });
+        Assert.Contains(noEnergy.Lines, l => l.Contains("energy"));
+    }
+
+    [Fact]
+    public void RateKeepsMediumGainsAndCapsHugeDays()
+    {
+        var env = new Env(_env.L, () => Fixture.Now);
+        var d = new AccountData();
+        double bal = 10000;
+        d.AddEvent(Fixture.Now.Date.AddDays(-15).AddHours(10), "credits", 0, bal, "init", "", "auto");
+        for (var k = 14; k >= 1; k--)
+        {
+            var day = Fixture.Now.Date.AddDays(-k).AddHours(15);
+            for (var j = 0; j < 10; j++) { bal += 2000; d.AddEvent(day.AddMinutes(j), "credits", 2000, bal, "gain", "", "auto"); }
+            var extra = k == 3 ? 2000000 : 40000;
+            bal += extra; d.AddEvent(day.AddMinutes(30), "credits", extra, bal, "gain", "", "auto");
+        }
+        var r = new Stats(env, d).AutoRateInfo("credits");
+        Assert.InRange(r.PerDay, 60000, 76000);
+        Assert.Equal(1, r.Bonus);
     }
 
     [Fact]

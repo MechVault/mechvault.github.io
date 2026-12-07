@@ -7,7 +7,7 @@ public sealed class AppState
 {
     public static AppState I { get; private set; } = null!;
 
-    public const string Version = "2.1.0";
+    public const string Version = "2.1.1";
 
     public AppPaths Paths { get; }
     public Env Env { get; }
@@ -50,7 +50,7 @@ public sealed class AppState
         Costs.Load(Paths.CalcDir, Paths.Costs);
         Mechs.Load(Paths.CalcDir, Paths.WikiCache, Paths.MechCustom);
         Tools = new Toolkit(Env, Mechs, Costs);
-        Tools.LoadPatches(Paths.CalcDir);
+        Tools.Load(Paths.CalcDir);
         Platform = GamePlatform.Create(Paths);
     }
 

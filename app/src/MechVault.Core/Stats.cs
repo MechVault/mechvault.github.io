@@ -31,9 +31,6 @@ public sealed class Stats
         var first = fg[0].Time.Date;
         var start = first > winStart ? first : winStart;
 
-        var gains = ev.Where(e => e.Kind == "gain" && e.Time.Date >= start).Select(e => e.Delta).OrderBy(x => x).ToList();
-        var cap = double.MaxValue;
-        if (gains.Count >= 4) cap = 10 * Math.Max(1.0, gains[(int)Math.Floor((gains.Count - 1) / 2.0)]);
         var net = new Dictionary<DateTime, double>();
         var mis = new Dictionary<DateTime, double>();
         var bonus = 0;
@@ -43,7 +40,7 @@ public sealed class Stats
         {
             var t = e.Time.Date;
             if (t < start) continue;
-            if (e.Kind == "gain" && (e.Delta > cap || e.Delta > hard)) { bonus++; continue; }
+            if (e.Kind == "gain" && e.Delta > hard) { bonus++; continue; }
             if (!net.ContainsKey(t) && (e.Kind == "gain" || e.Kind == "mission")) { net[t] = 0; mis[t] = 0; }
             if (e.Kind == "gain") net[t] += e.Delta;
             else if (e.Kind == "mission")
@@ -62,11 +59,15 @@ public sealed class Stats
             var avg = full.Average(d => net[d]);
             if (net[today] < avg) use = full;
         }
+        var pos = use.Select(d => net[d]).Where(v => v > 0).OrderBy(v => v).ToList();
+        var dayCap = pos.Count >= 4 ? 3 * pos[(int)Math.Floor((pos.Count - 1) / 2.0)] : double.MaxValue;
         double sw = 0, sv = 0;
         foreach (var d in use)
         {
+            var v = net[d];
+            if (v > dayCap) { bonus++; v = dayCap; }
             var w = Math.Pow(0.5, (today - d).TotalDays / 7.0);
-            sw += w; sv += w * net[d];
+            sw += w; sv += w * v;
         }
         var perDay = sv / sw;
         if (perDay <= 0) return new AutoRate(0, use.Count, 0, perDay, false, bonus, true);
@@ -103,7 +104,7 @@ public sealed class Stats
         var dd = a.Days == 1 ? _env.T("1 giorno di dati") : _env.T("{0} giorni di dati", a.Days);
         var txt = _env.T("{0}: ~{1} al giorno · {2} per giorno giocato · giochi {3} giorni su 7 · {4}",
             name, _env.Fmt(a.V), _env.Fmt(a.PerDay), Math.Round(a.Freq * 7, 1).ToString("0.#", _env.C), dd);
-        if (a.Bonus > 0) txt += _env.T(" · esclusi {0} guadagni una tantum", a.Bonus);
+        if (a.Bonus > 0) txt += _env.T(" · {0} giorni eccezionali contati solo in parte", a.Bonus);
         if (a.Partial) txt += _env.T(" (solo oggi: si assesta nei prossimi giorni)");
         return txt;
     }

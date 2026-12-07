@@ -28,11 +28,8 @@ public partial class MainWindow
         CoEnemy.TextChanged += (_, _) => RenderCounters();
         RkName.TextChanged += (_, _) => RenderRiskOne();
         foreach (var tb in new[] { OfPrice, OfCred, OfAc, OfItems }) tb.TextChanged += (_, _) => RenderOffer();
-        foreach (var r in OfPriceCur.Children.OfType<RadioButton>()) r.IsCheckedChanged += (_, _) => RenderOffer();
         SpAmount.TextChanged += (_, _) => RenderSpend();
         foreach (var r in SpCur.Children.OfType<RadioButton>()) r.IsCheckedChanged += (_, _) => RenderSpend();
-        foreach (var tb in new[] { EvNeed, EvHave, EvRate, EvDays }) tb.TextChanged += (_, _) => RenderEvent();
-        foreach (var r in EvCur.Children.OfType<RadioButton>()) r.IsCheckedChanged += (_, _) => RenderEvent();
         ClSave.Click += (_, _) => SaveCrateLog();
         BtnShareGoals.Click += async (_, _) => await ShareGoals();
     }
@@ -43,7 +40,6 @@ public partial class MainWindow
         RenderMeta();
         RenderOffer();
         RenderSpend();
-        RenderEvent();
         RenderDiary();
         RenderCrateLog();
     }
@@ -224,7 +220,7 @@ public partial class MainWindow
     void RenderOffer()
     {
         if (OfVerdict is null) return;
-        var input = new Toolkit.OfferInput(Num.ParseAmount(OfPrice.Text) ?? 0, Checked(OfPriceCur) ?? "acoins",
+        var input = new Toolkit.OfferInput(Num.ParseAmount(OfPrice.Text) ?? 0,
             Num.ParseAmount(OfCred.Text) ?? 0, Num.ParseAmount(OfAc.Text) ?? 0, OfItems.Text ?? "");
         var res = Tk.Offer(input, S.Stats.GetRate("credits").V, S.Stats.GetRate("acoins").V, S.D.Hangar);
         OfVerdict.Text = res.Verdict;
@@ -252,27 +248,6 @@ public partial class MainWindow
         foreach (var r in rows) lines.Add(T("{0}: da {1} a {2}.", r.Goal, E.EtaFine(r.Before), E.EtaFine(r.After)));
         if (rows.Count == 0) lines.Add(T("Nessun obiettivo in {0}: la spesa non sposta niente, ma resta una spesa.", E.CurName(cur)));
         SpLines.Text = string.Join("\n", lines.Select(l => "• " + l));
-    }
-
-    void RenderEvent()
-    {
-        if (EvResult is null) return;
-        var cur = Checked(EvCur) ?? "credits";
-        var need = Num.ParseAmount(EvNeed.Text); var have = Num.ParseAmount(EvHave.Text) ?? (cur is "credits" or "acoins" ? S.D.Balance(cur) : 0);
-        var days = Num.ParseAmount(EvDays.Text);
-        var rate = Num.ParseAmount(EvRate.Text) ?? (cur is "credits" or "acoins" ? S.Stats.GetRate(cur).V : 0);
-        if (need is not > 0 || days is null) { EvResult.Text = T("Scrivi quanto ti serve e quanti giorni mancano."); EvResult.Foreground = B("#B8FFFFFF"); return; }
-        var f = Tk.Forecast(need.Value, have, rate, days.Value);
-        var unit = cur == "other" ? T("punti") : E.CurName(cur);
-        var lines = new List<string> { T("A fine evento avrai ~{0} {1} su {2}.", E.Fmt(f.Final), unit, E.Fmt(need.Value)) };
-        if (f.Ok) lines.Insert(0, T("Ce la fai, al ritmo di {0} {1} al giorno.", E.Fmt(rate), unit));
-        else
-        {
-            lines.Insert(0, T("Non ce la fai: ti mancherebbero ~{0} {1}.", E.Fmt(need.Value - f.Final), unit));
-            lines.Add(T("Servirebbero ~{0} {1} al giorno. Non comprarli per paura di perderli: gli eventi tornano.", E.Fmt(Math.Ceiling(f.PerDayNeeded)), unit));
-        }
-        EvResult.Text = string.Join("\n", lines);
-        EvResult.Foreground = B(f.Ok ? "#8CF0A8" : "#FFD60A");
     }
 
     void RenderDiary()

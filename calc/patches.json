@@ -2,6 +2,9 @@
  "format": "mechvault-patches",
  "version": 1,
  "note": "Balance changes and releases, newest first. Source: official Mech Arena announcements on forum.plarium.com. dir = buff, nerf, change or new.",
+ "settled": {
+  "Deathwalker": { "en": "already nerfed many times, and Outlaw keeps it in check", "it": "già nerfato molte volte, e con Outlaw in giro è tenuto a bada" }
+ },
  "patches": [
   { "id": "frosty-faire-2026", "date": "2026-12-04", "en": "Frosty Faire: new mech Fortshell and new weapon Skycracker", "it": "Frosty Faire: nuovo mech Fortshell e nuova arma Skycracker", "changes": [
     { "name": "Fortshell", "kind": "mech", "dir": "new", "en": "New Legendary tank: Vault Shield makes it invincible for 7 s (15 s cooldown at max rank).", "it": "Nuovo tank leggendario: Vault Shield lo rende invincibile per 7 s (ricarica 15 s al massimo)." },

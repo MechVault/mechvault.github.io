@@ -38,14 +38,43 @@ public sealed class Toolkit
     string T(string k, params object?[] a) => _env.T(k, a);
     bool It => _env.L.Lang == "it";
 
-    public void LoadPatches(string calcDir)
+    public Dictionary<string, List<string>> KnownBuilds { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    public void Load(string calcDir)
+    {
+        LoadBuilds(calcDir);
+        LoadPatches(calcDir);
+    }
+
+    void LoadBuilds(string calcDir)
+    {
+        KnownBuilds.Clear();
+        var f = Path.Combine(calcDir, "builds.json");
+        if (!File.Exists(f)) return;
+        try
+        {
+            if (JsonNode.Parse(Json.ReadText(f))?["builds"] is not JsonObject o) return;
+            foreach (var (k, v) in o)
+                if (v is JsonArray a) KnownBuilds[k] = a.Select(x => x?.ToString() ?? "").Where(x => x != "").ToList();
+        }
+        catch { }
+    }
+
+    public Dictionary<string, string> Settled { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+    void LoadPatches(string calcDir)
     {
         Patches.Clear();
+        Settled.Clear();
         var f = Path.Combine(calcDir, "patches.json");
         if (!File.Exists(f)) return;
         try
         {
-            if (JsonNode.Parse(Json.ReadText(f))?["patches"] is not JsonArray arr) return;
+            var root = JsonNode.Parse(Json.ReadText(f));
+            if (root?["settled"] is JsonObject so)
+                foreach (var (k, v) in so)
+                    if (v is JsonObject vo) Settled[k] = (It ? vo["it"]?.ToString() : null) ?? vo["en"]?.ToString() ?? "";
+            if (root?["patches"] is not JsonArray arr) return;
             foreach (var n in arr)
             {
                 if (n is not JsonObject o) continue;
@@ -133,19 +162,27 @@ public sealed class Toolkit
         var pref = RoleTypes.TryGetValue(m.Role ?? "", out var p) ? p : Array.Empty<string>();
         var owned = hangar.Where(h => h.Kind == "weapon").Select(h => h.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var pool = owned.Count > 0 ? _mechs.Weapons.Values.Where(w => owned.Contains(w.Name)) : _mechs.Weapons.Values;
+        var res = new List<BuildRow>();
+        if (KnownBuilds.TryGetValue(mk, out var known))
+            foreach (var kn in known)
+            {
+                var wk = _mechs.FindWeapon(kn);
+                if (wk is null || !_mechs.Weapons.TryGetValue(wk, out var kw) || res.Any(r => r.Weapon == wk)) continue;
+                res.Add(new BuildRow(kw.Name, kw.Type, MechDb.TierOf(kw.G), kw.G, owned.Contains(kw.Name), T("build provata dai giocatori")));
+            }
         var rows = new List<(BuildRow Row, double Rank)>();
         foreach (var w in pool)
         {
-            var why = new List<string>();
+            if (res.Any(r => r.Weapon == w.Name)) continue;
             double rank = w.G;
             var fit = Array.IndexOf(pref, w.Type);
-            if (fit >= 0) { rank += 12 - fit * 3; why.Add(T("adatta a un {0}", _mechs.WW(m.Role))); }
-            var note = (w.En ?? "") + " " + (w.It ?? "");
-            if (note.Contains(mk, StringComparison.OrdinalIgnoreCase)) { rank += 10; why.Add(T("sinergia con {0}", mk)); }
-            if (why.Count == 0) why.Add(T("buona in generale"));
-            rows.Add((new BuildRow(w.Name, w.Type, MechDb.TierOf(w.G), w.G, owned.Contains(w.Name), string.Join(" · ", why)), rank));
+            string why;
+            if (fit >= 0) { rank += 12 - fit * 3; why = T("adatta a un {0}", _mechs.WW(m.Role)); }
+            else why = T("buona in generale");
+            rows.Add((new BuildRow(w.Name, w.Type, MechDb.TierOf(w.G), w.G, owned.Contains(w.Name), why), rank));
         }
-        return rows.OrderByDescending(x => x.Rank).ThenBy(x => x.Row.Weapon, StringComparer.Ordinal).Take(n).Select(x => x.Row).ToList();
+        res.AddRange(rows.OrderByDescending(x => x.Rank).ThenBy(x => x.Row.Weapon, StringComparer.Ordinal).Take(Math.Max(0, n - res.Count)).Select(x => x.Row));
+        return res;
     }
 
     double[] Axes(string k) => _mechs.Abilities.TryGetValue(k, out var a) ? a.Ax : new double[5];
@@ -202,8 +239,7 @@ public sealed class Toolkit
             else if (ch.Dir == "buff" && use.Score >= 70) { pts += 2; why.Add(T("appena buffato ({0}): i buff forti spesso vengono ritoccati", last!.Date)); }
             else if (ch.Dir == "new" && use.Score >= 80) { pts += 2; why.Add(T("appena uscito e già in cima: le novità forti spesso vengono ritoccate")); }
         }
-        if (use.Kind == "mech" && _mechs.Mechs.TryGetValue(use.Name, out var m) && m.Viability is { } v &&
-            Regex.IsMatch(v, @"dominant|one of the best|very strong|\bmeta\b", RegexOptions.IgnoreCase)) { pts += 1; why.Add(T("dominante nel meta")); }
+        if (Settled.TryGetValue(use.Name, out var st)) { pts = Math.Min(pts, 1); why.Clear(); why.Add(st); }
         var lvl = pts >= 4 ? T("alto") : pts >= 2 ? T("medio") : T("basso");
         if (why.Count == 0) why.Add(T("niente fa pensare a un nerf"));
         return new NerfRisk(lvl, pts, why);
@@ -262,7 +298,18 @@ public sealed class Toolkit
         return Math.Round(g * 0.3 * frac, 1);
     }
 
-    public sealed record OfferInput(double Price, string PriceCur, double Credits, double Acoins, string Items);
+    public sealed record OfferInput(double Price, double Credits, double Acoins, string Items);
+
+    public static (string Name, int? Star) SplitStar(string raw)
+    {
+        var s = (raw ?? "").Trim();
+        var m = Regex.Match(s, @"(?:★\s*(\d)|(\d)\s*(?:★|\*|stelle|stella|stars?|estrellas?)(?=\s|$))", RegexOptions.IgnoreCase);
+        if (!m.Success) return (s, null);
+        var v = int.Parse(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value, CultureInfo.InvariantCulture);
+        var rest = (s[..m.Index] + " " + s[(m.Index + m.Length)..]).Trim();
+        rest = Regex.Replace(rest, @"\s+", " ");
+        return (rest, v is >= 1 and <= 6 ? v : null);
+    }
 
     public OfferResult Offer(OfferInput i, double rc, double ra, List<HangarItem> hangar)
     {
@@ -272,42 +319,73 @@ public sealed class Toolkit
         if (i.Acoins > 0 && ra > 0) { days += i.Acoins / ra; lines.Add(T("{0} A-coin = ~{1} di grind.", _env.Fmt(i.Acoins), _env.EtaFine(i.Acoins / ra))); }
         foreach (var raw in (i.Items ?? "").Split(new[] { ',', ';', '\n' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
-            var use = _mechs.ItemUse(raw);
+            var (nm, star) = SplitStar(raw);
+            var use = _mechs.ItemUse(nm);
             if (use is null) { lines.Add(T("{0}: non lo conosco, non è contato.", raw)); continue; }
-            if (Owns(hangar, raw)) { lines.Add(T("{0}: ce l'hai già, doppione: vale 0.", use.Name)); continue; }
-            double? price = null; string? cur = null;
-            if (use.Kind == "mech" && _mechs.Mechs[use.Name].GearHub is { Amount: { } am } gh) { price = am; cur = gh.Currency; }
-            if (price is null) { lines.Add(T("{0}: fascia {1}, ma non conosco il prezzo nel Gear Hub: non è contato.", use.Name, use.Tier)); continue; }
-            var r = cur == "acoins" ? ra : rc;
-            if (r <= 0) continue;
-            var d = price.Value / r * use.U;
+            var (_, en) = SplitName(nm);
+            var mine = hangar.FirstOrDefault(h => h.Kind == use.Kind && string.Equals(h.Name, use.Name, StringComparison.OrdinalIgnoreCase)
+                && (use.Kind == "mech" || en is null || h.Energy is null || h.Energy == en));
+            var s = star ?? 1;
+            var note = star is null ? " " + T("(stelle non scritte: conto ★1)") : "";
+            if (mine is not null && (mine.Star ?? 1) >= s) { lines.Add(T("{0}: ce l'hai già, doppione: vale 0.", use.Name)); continue; }
+            double d = 0;
+            var parts = new List<string>();
+            var energy = en ?? mine?.Energy;
+            var rarity = use.Kind == "mech" ? _mechs.Mechs[use.Name].Rarity : _mechs.Weapons[use.Name].Rarity;
+            string? grp = null;
+            if (!string.IsNullOrEmpty(rarity))
+            {
+                if (use.Kind == "mech") grp = Grp("mech", rarity!, 0);
+                else if (energy is { } e) grp = Grp("weapon", rarity!, e);
+            }
+            if (use.Kind == "weapon" && energy is null) parts.Add(T("scrivi l'energia (es. {0} 12) per contare le stelle", use.Name));
+            double UpDays((int, int) a, (int, int) b, out double c, out double ac)
+            {
+                c = 0; ac = 0;
+                if (grp is null) return 0;
+                (c, _, ac, _) = _costs.UpgSum(_env, grp, a, b);
+                return (rc > 0 ? c / rc : 0) + (ra > 0 ? ac / ra : 0);
+            }
+            (int, int) from;
+            if (mine is not null) from = (mine.Star ?? 1, mine.Lvl ?? 1);
+            else
+            {
+                var hub = CostTable.Rarities.FirstOrDefault(r => string.Equals(r.K, rarity, StringComparison.OrdinalIgnoreCase))?.Min ?? 1;
+                from = (hub, 1);
+                if (use.Kind == "mech" && _mechs.Mechs[use.Name].GearHub is { Amount: { } am } gh && (gh.Currency == "acoins" ? ra : rc) > 0)
+                {
+                    var pd = am / (gh.Currency == "acoins" ? ra : rc);
+                    if (s < hub)
+                    {
+                        var missing = UpDays((s, 1), (hub, 1), out _, out _);
+                        pd = Math.Max(0, pd - missing);
+                        parts.Add(T("{0} {1} nel Gear Hub a ★{2}, meno i potenziamenti che mancano", _env.Fmt(am), _env.CurName(gh.Currency), hub));
+                        from = (s, 1);
+                    }
+                    else parts.Add(T("{0} {1} nel Gear Hub", _env.Fmt(am), _env.CurName(gh.Currency)));
+                    d += pd;
+                }
+                else { lines.Add(T("{0}: fascia {1}, ma non conosco il prezzo nel Gear Hub: non è contato.", use.Name, use.Tier)); continue; }
+            }
+            if (s > from.Item1 && grp is not null)
+            {
+                d += UpDays(from, (s, 1), out var c, out var ac);
+                parts.Add(T("da ★{0} a ★{1}: {2} crediti e {3} A-coin di potenziamenti", from.Item1, s, _env.Fmt(c), _env.Fmt(ac)));
+            }
+            d *= use.U;
             days += d;
-            lines.Add(T("{0}: fascia {1}, nel Gear Hub {2} {3}, vale ~{4} di grind per te.", use.Name, use.Tier, _env.Fmt(price.Value), _env.CurName(cur!), _env.EtaFine(d)));
+            var head = mine is null ? T("{0} ★{1}, fascia {2}", use.Name, s, use.Tier) : T("{0}: potenziamento a ★{1}, fascia {2}", use.Name, s, use.Tier);
+            lines.Add(head + note + " · " + string.Join(" · ", parts) + " · " + T("vale ~{0} di grind per te.", _env.EtaFine(d)));
         }
-        double? costDays = i.PriceCur switch
-        {
-            "credits" when rc > 0 => i.Price / rc,
-            "acoins" when ra > 0 => i.Price / ra,
-            _ => null,
-        };
         string verdict; int kind;
         if (days <= 0) { verdict = T("Scrivi cosa contiene l'offerta."); kind = 0; }
-        else if (costDays is { } cd && cd > 0)
+        else if (i.Price > 0)
         {
-            var ratio = days / cd;
-            lines.Add(T("Ti costa ~{0} di grind e ti dà ~{1}.", _env.EtaFine(cd), _env.EtaFine(days)));
-            if (ratio >= 1.3) { verdict = T("Conviene: vale {0} volte quello che costa.", ratio.ToString("0.#", _env.C)); kind = 1; }
-            else if (ratio >= 0.9) { verdict = T("Nella media: niente di speciale."); kind = 2; }
-            else { verdict = T("Non conviene: vale solo il {0} di quello che costa.", _env.Pct(ratio)); kind = 3; }
-        }
-        else if (i.PriceCur == "money" && i.Price > 0)
-        {
-            var perUnit = days / i.Price;
-            lines.Add(T("Soldi veri: ogni unità di valuta ti risparmia ~{0} di grind.", _env.EtaFine(perUnit)));
+            lines.Add(T("Ogni unità di valuta pagata ti risparmia ~{0} di grind.", _env.EtaFine(days / i.Price)));
             verdict = T("Vale ~{0} di grind. Decidi tu se il tuo tempo vale questo prezzo: i soldi spesi non tornano.", _env.EtaFine(days)); kind = 2;
         }
         else { verdict = T("Vale ~{0} di grind.", _env.EtaFine(days)); kind = 2; }
-        return new OfferResult(days, costDays, lines, verdict, kind);
+        return new OfferResult(days, null, lines, verdict, kind);
     }
 
     public List<SpendRow> SpendImpact(List<GoalStat> goals, string cur, double amount, double rate)
@@ -321,14 +399,6 @@ public sealed class Toolkit
             res.Add(new SpendRow(g.Goal.Name, g.Days, g.Days + extra));
         }
         return res;
-    }
-
-    public (bool Ok, double Need, double PerDayNeeded, double Final) Forecast(double need, double have, double perDay, double daysLeft)
-    {
-        var final = have + perDay * Math.Max(0, daysLeft);
-        var missing = Math.Max(0, need - have);
-        var per = daysLeft > 0 ? missing / daysLeft : missing;
-        return (final >= need, missing, per, final);
     }
 
     public List<MonthRow> Months(AccountData d, int n = 6)

@@ -913,11 +913,22 @@ public partial class MainWindow : Window
         UpdateCrate();
     }
 
+    static int RarityOrder(string? r) => (r ?? "").ToLowerInvariant() switch
+    {
+        "legendary" => 0, "epic" => 1, "rare" => 2, "uncommon" => 3, "common" => 4, _ => 5,
+    };
+
+    static string? RarityColor(string? r) => (r ?? "").ToLowerInvariant() switch
+    {
+        "legendary" => "#FFC83D", "epic" => "#B57BFF", "rare" => "#4DA3FF", "uncommon" => "#5AD17A", "common" => "#A8A8B0", _ => null,
+    };
+
     void UpdateMechList()
     {
         var q = (MsSearch.Text ?? "").Trim().ToLowerInvariant();
         MsList.Children.Clear();
-        var keys = S.Mechs.Mechs.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).Where(k => q == "" || k.ToLowerInvariant().Contains(q)).ToList();
+        var keys = S.Mechs.Mechs.Keys.Where(k => q == "" || k.ToLowerInvariant().Contains(q))
+            .OrderBy(k => RarityOrder(S.Mechs.Mechs[k].Rarity)).ThenBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
         MsCount.Text = T("{0} mech nel database · {1} mostrati", S.Mechs.Mechs.Count, keys.Count);
         if (!App.Current.WikiBusy) MsSource.Text = WikiSourceText();
         var ratings = S.Mechs.Ratings(6);
@@ -926,7 +937,8 @@ public partial class MainWindow : Window
             var m = S.Mechs.Mechs[k];
             var b = new Button { Content = k, Tag = k, Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(12, 6), FontSize = 12 };
             b.Click += (_, _) => ShowMech(k);
-            if (m.Custom) b.BorderBrush = B("#8CF0A8");
+            if (RarityColor(m.Rarity) is { } rc) { b.BorderBrush = B(rc); b.BorderThickness = new Thickness(1.5); b.Background = B("#1A" + rc[1..]); }
+            else if (m.Custom) b.BorderBrush = B("#8CF0A8");
             if (m.Hp is null or 0) { b.Opacity = 0.6; ToolTip.SetTip(b, T("Dati incompleti: aggiungili tu")); }
             else if (ratings.TryGetValue(k, out var r)) b.Content = $"{k}  ·  {r.Tier}";
             MsList.Children.Add(b);

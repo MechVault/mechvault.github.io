@@ -1,0 +1,10 @@
+{
+ "format": "mechvault-builds",
+ "version": 1,
+ "note": "Weapon loadouts checked by players in game, best first. MechVault shows these before its own suggestions. Add or correct a mech here.",
+ "builds": {
+  "Mimicker": ["Charge Rocket"],
+  "Orion": ["Gemini", "Railgun"],
+  "Volti": ["Gemini", "Railgun"]
+ }
+}

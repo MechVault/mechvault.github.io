@@ -24,9 +24,25 @@ public static class Autostart
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     static void SetWindows(bool on)
     {
-        using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
-        if (on) k.SetValue(Name, $"\"{Exe}\" --minimized");
-        else if (k.GetValue(Name) is not null) k.DeleteValue(Name);
+        using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run"))
+            if (k.GetValue(Name) is not null) k.DeleteValue(Name);
+        var lnk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), Name + ".lnk");
+        if (!on) { if (File.Exists(lnk)) File.Delete(lnk); return; }
+        var t = Type.GetTypeFromProgID("WScript.Shell") ?? throw new InvalidOperationException("WScript.Shell");
+        var sh = Activator.CreateInstance(t)!;
+        try
+        {
+            var sc = t.InvokeMember("CreateShortcut", System.Reflection.BindingFlags.InvokeMethod, null, sh, new object[] { lnk })!;
+            var st = sc.GetType();
+            void Put(string n, object v) => st.InvokeMember(n, System.Reflection.BindingFlags.SetProperty, null, sc, new[] { v });
+            Put("TargetPath", Exe);
+            Put("Arguments", "--minimized");
+            Put("WorkingDirectory", Path.GetDirectoryName(Exe) ?? "");
+            Put("Description", "MechVault");
+            st.InvokeMember("Save", System.Reflection.BindingFlags.InvokeMethod, null, sc, null);
+            System.Runtime.InteropServices.Marshal.FinalReleaseComObject(sc);
+        }
+        finally { System.Runtime.InteropServices.Marshal.FinalReleaseComObject(sh); }
     }
 
     static void SetMac(bool on)

@@ -187,7 +187,7 @@
 
     <div class="reveal stats">
       <div><strong>975</strong><span data-i18n="st1">upgrade costs built in</span></div>
-      <div><strong>47</strong><span data-i18n="st5">mechs profiled</span></div>
+      <div><strong>49</strong><span data-i18n="st5">mechs profiled</span></div>
       <div><strong>3 s</strong><span data-i18n="st2">balance refresh while you play</span></div>
       <div><strong>0</strong><span data-i18n="st3">bytes of game memory touched</span></div>
       <div><strong>3</strong><span data-i18n="st4">languages · EN IT ES</span></div>
@@ -208,13 +208,21 @@
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg></div>
         <h3 data-i18n="m4t">Crate Rush analysis</h3><p data-i18n="m4d">Expected cost, median and 90th percentile, guarantee, rank of the prize and the upgrades it still needs, compared with buying it in the Gear Hub.</p></div>
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
-        <h3 data-i18n="m7t">Mech sheet</h3><p data-i18n="m7d">Max HP, speed and weapon energy of 47 mechs, ranked against the whole roster, with ability, cooldown and community viability notes.</p></div>
+        <h3 data-i18n="m7t">Mech sheet</h3><p data-i18n="m7d">Max HP, speed and weapon energy of 49 mechs, sorted and coloured by rarity, with ability, cooldown and an overall rating built from in-battle value and stats.</p></div>
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></div>
         <h3 data-i18n="m5t">Spend guard</h3><p data-i18n="m5d">A no-spend streak, a daily mission budget that never breaks it, and a prompt you must answer when your balance drops outside a planned purchase.</p></div>
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg></div>
         <h3 data-i18n="m6t">Adaptive income rate</h3><p data-i18n="m6d">A 28-day weighted average of what you really earn per day, net of mission spends, with one-off rewards and days off handled correctly.</p></div>
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 4v16"/></svg></div>
         <h3 data-i18n="m8t">In-game overlay</h3><p data-i18n="m8d">Balances, goal progress and mission budget on top of the match. Draggable, three sizes, never steals focus.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12"/><path d="M8 21v-7h8v7"/></svg></div>
+        <h3 data-i18n="m9t">My hangar and builds</h3><p data-i18n="m9d">Optional: add what you own to get a recommended lineup, builds tried by players and an upgrade planner that tells you what to level next.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/></svg></div>
+        <h3 data-i18n="m10t">Meta watch</h3><p data-i18n="m10d">Nerf risk for every mech and weapon, counters, the latest balance changes and the items you are watching.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg></div>
+        <h3 data-i18n="m11t">Offer evaluator</h3><p data-i18n="m11d">Real-money offers and upgrade offers: enter price, items and stars and see what they are worth against the Gear Hub, counting what you already own.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M4 9h16M9 2v4M15 2v4M8 13h3M8 17h6"/></svg></div>
+        <h3 data-i18n="m12t">History and diary</h3><p data-i18n="m12d">Crate Rush history, a monthly diary, an "if I buy it today" check and an image of your goals ready to share.</p></div>
     </div>
   </section>
 
@@ -262,7 +270,7 @@
         <ul>
           <li data-i18n="ms1">Max HP and speed with percentile against the roster</li>
           <li data-i18n="ms2">Weapon energy class: what it can actually carry</li>
-          <li data-i18n="ms3">Ability, cooldown and community viability notes</li>
+          <li data-i18n="ms3">Ability, cooldown and overall rating: 60% in-battle value, 40% stats</li>
         </ul>
       </div>
       <div class="shot small"><img src="img/mech.png" width="820" height="459" loading="lazy" alt="Mech sheet with HP, speed and energy bars ranked against all mechs"></div>
@@ -445,8 +453,12 @@ const I18N = {
     m3t: "Calcolatore potenziamenti", m3d: "Mech e armi, ogni rarità, armi per energia. Crediti, blueprint e A-coin per qualsiasi intervallo di stelle e livelli, confrontati con le tue risorse.",
     m4t: "Analisi Crate Rush", m4d: "Costo medio, mediana e 90° percentile, garantito, rango del premio e potenziamenti che ancora servono, confrontati con l'acquisto nel Gear Hub.",
     m5t: "Blocco spese", m5d: "Una serie senza spese, un budget missioni giornaliero che non la rompe mai e un avviso a cui rispondere quando il saldo scende fuori da un acquisto pianificato.",
-    m7t: "Scheda mech", m7d: "HP massimi, velocità ed energia per le armi di 47 mech, in classifica rispetto a tutti gli altri, con abilità, ricarica e note della community.",
+    m7t: "Scheda mech", m7d: "HP massimi, velocità ed energia per le armi di 49 mech, ordinati e colorati per rarità, con abilità, ricarica e un voto complessivo dal valore in battaglia e dalle statistiche.",
     m8t: "Overlay in gioco", m8d: "Saldi, progresso dell'obiettivo e budget missioni sopra la partita. Trascinabile, tre dimensioni, non ruba mai il focus.",
+    m9t: "Il mio hangar e build", m9d: "Facoltativo: aggiungi ciò che hai per avere una formazione consigliata, build provate dai giocatori e un pianificatore che ti dice cosa potenziare dopo.",
+    m10t: "Meta", m10d: "Rischio nerf di ogni mech e arma, counter, gli ultimi cambi di bilanciamento e gli oggetti che tieni d'occhio.",
+    m11t: "Valutatore offerte", m11d: "Offerte a soldi veri e offerte di potenziamento: inserisci prezzo, oggetti e stelle e vedi quanto valgono rispetto al Gear Hub, contando ciò che hai già.",
+    m12t: "Storico e diario", m12d: "Storico Crate Rush, diario del mese, la prova \"se lo compro oggi\" e un'immagine dei tuoi obiettivi pronta da condividere.",
     cr5: "Crate Rush con più premi: ogni premio che vuoi davvero viene valutato e ti trova il numero di spin migliore",
     m6t: "Ritmo di guadagno adattivo", m6d: "Media pesata su 28 giorni di quanto guadagni davvero al giorno, al netto delle missioni, con premi una tantum e giorni di pausa gestiti correttamente.",
     kCalc: "Calcolatore potenziamenti", cTitle: "Il costo completo di un percorso, passo per passo.",
@@ -459,7 +471,7 @@ const I18N = {
     cr3: "Considera il rango con cui arriva il premio e le stelle che ancora gli servono", cr4: "Un budget massimo: oltre, la via diretta costa meno",
     kMech: "Scheda mech", msTitle: "Giudica il mech, non il banner.",
     msSub: "Prima di una Crate Rush o di un acquisto, guarda dove sta davvero un mech: resistenza, mobilità e potenza di fuoco confrontate con tutti gli altri mech del gioco.",
-    ms1: "HP massimi e velocità con il percentile rispetto a tutti i mech", ms2: "Classe di energia: cosa può portare davvero", ms3: "Abilità, ricarica e note della community",
+    ms1: "HP massimi e velocità con il percentile rispetto a tutti i mech", ms2: "Classe di energia: cosa può portare davvero", ms3: "Abilità, ricarica e voto complessivo: 60% valore in battaglia, 40% statistiche",
     kOverlay: "Overlay in gioco", oTitle: "I tuoi numeri, sopra la partita.",
     oSub: "Una scheda compatta sempre in primo piano con saldi, progresso dell'obiettivo e budget missioni. Trascinala dove vuoi; normale, piccola o su una riga.",
     o1: "Non ruba mai il focus al gioco", o2: "Posizione e dimensione ricordate su ogni PC", o3: "Più account, ognuno con obiettivi e serie propri",
@@ -502,8 +514,12 @@ const I18N = {
     m3t: "Calculadora de mejoras", m3d: "Mechs y armas, cada rareza, armas por energía. Créditos, planos y A-coins para cualquier rango de estrellas y niveles, comparados con tus recursos.",
     m4t: "Análisis de Crate Rush", m4d: "Coste medio, mediana y percentil 90, garantizado, rango del premio y mejoras que aún necesita, comparado con comprarlo en el Gear Hub.",
     m5t: "Bloqueo de gastos", m5d: "Una racha sin gastos, un presupuesto diario de misiones que nunca la rompe y un aviso que debes responder cuando el saldo baja fuera de una compra planificada.",
-    m7t: "Ficha de mech", m7d: "HP máximos, velocidad y energía para armas de 47 mechs, comparados con todos los demás, con habilidad, recarga y notas de la comunidad.",
+    m7t: "Ficha de mech", m7d: "HP máximos, velocidad y energía para armas de 49 mechs, ordenados y coloreados por rareza, con habilidad, recarga y una nota global según su valor en batalla y sus estadísticas.",
     m8t: "Overlay en el juego", m8d: "Saldos, progreso del objetivo y presupuesto de misiones encima de la partida. Se puede arrastrar, tres tamaños, nunca quita el foco.",
+    m9t: "Mi hangar y builds", m9d: "Opcional: añade lo que tienes para obtener una alineación recomendada, builds probadas por jugadores y un planificador que te dice qué mejorar después.",
+    m10t: "Meta", m10d: "Riesgo de nerf de cada mech y arma, counters, los últimos cambios de balance y los objetos que sigues.",
+    m11t: "Evaluador de ofertas", m11d: "Ofertas con dinero real y ofertas de mejora: introduce precio, objetos y estrellas y mira cuánto valen frente al Gear Hub, contando lo que ya tienes.",
+    m12t: "Historial y diario", m12d: "Historial de Crate Rush, diario del mes, la prueba \"si lo compro hoy\" y una imagen de tus objetivos lista para compartir.",
     cr5: "Crate Rush con varios premios: valora cada premio que quieres de verdad y encuentra el mejor número de tiradas",
     m6t: "Ritmo de ingresos adaptativo", m6d: "Media ponderada de 28 días de lo que ganas de verdad al día, sin contar las misiones, con premios puntuales y días de descanso bien gestionados.",
     kCalc: "Calculadora de mejoras", cTitle: "El coste completo de una ruta, paso a paso.",
@@ -516,7 +532,7 @@ const I18N = {
     cr3: "Tiene en cuenta el rango con el que llega el premio y las estrellas que aún necesita", cr4: "Un presupuesto máximo: más allá, la vía directa cuesta menos",
     kMech: "Ficha de mech", msTitle: "Juzga el mech, no el banner.",
     msSub: "Antes de una Crate Rush o una compra, mira dónde está de verdad un mech: resistencia, movilidad y potencia de fuego comparadas con todos los demás mechs del juego.",
-    ms1: "HP máximos y velocidad con percentil frente a todos los mechs", ms2: "Clase de energía: lo que puede llevar de verdad", ms3: "Habilidad, recarga y notas de la comunidad",
+    ms1: "HP máximos y velocidad con percentil frente a todos los mechs", ms2: "Clase de energía: lo que puede llevar de verdad", ms3: "Habilidad, recarga y nota global: 60% valor en batalla, 40% estadísticas",
     kOverlay: "Overlay en el juego", oTitle: "Tus números, encima de la partida.",
     oSub: "Una tarjeta compacta siempre visible con saldos, progreso del objetivo y presupuesto de misiones. Arrástrala donde quieras; normal, pequeña o en una línea.",
     o1: "Nunca le quita el foco al juego", o2: "Posición y tamaño recordados en cada PC", o3: "Varias cuentas, cada una con sus objetivos y racha",

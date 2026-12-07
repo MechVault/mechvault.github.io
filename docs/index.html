@@ -160,6 +160,9 @@
       <a href="#modules" data-i18n="nModules">Modules</a>
       <a href="#calculator" data-i18n="nCalc">Calculator</a>
       <a href="#crate" data-i18n="nCrate">Crate Rush</a>
+      <a href="#hangar" data-i18n="nHangar">Hangar</a>
+      <a href="#meta" data-i18n="nMeta">Meta</a>
+      <a href="#offers" data-i18n="nOffers">Offers</a>
       <a href="#install" data-i18n="nInstall">Install</a>
       <a href="#verify" data-i18n="nVerify">Verify</a>
     </div>
@@ -273,7 +276,7 @@
           <li data-i18n="ms3">Ability, cooldown and overall rating: 60% in-battle value, 40% stats</li>
         </ul>
       </div>
-      <div class="shot small"><img src="img/mech.png" width="820" height="459" loading="lazy" alt="Mech sheet with HP, speed and energy bars ranked against all mechs"></div>
+      <div class="shot small"><img src="img/mech.png" width="820" height="440" loading="lazy" alt="Mech sheet with HP, speed and energy bars ranked against all mechs"></div>
     </div>
   </section>
 
@@ -290,6 +293,57 @@
         </ul>
       </div>
       <div class="shot small" style="max-width:520px;justify-self:center"><img src="img/overlay.png" width="368" height="77" loading="lazy" alt="Overlay showing credits, A-coins and goal progress"></div>
+    </div>
+  </section>
+
+  <section id="hangar">
+    <div class="row reveal">
+      <div class="txt">
+        <span class="kicker" data-i18n="kHangar">My hangar</span>
+        <h2 data-i18n="hTitle">Your mechs, your next move.</h2>
+        <p class="sub" data-i18n="hSub">Completely optional. Add the mechs and weapons you own, with stars and level if you like, and MechVault tells you what to field and what to upgrade next.</p>
+        <ul>
+          <li data-i18n="h1">Recommended lineup: your five strongest mechs at their rank</li>
+          <li data-i18n="h2">Builds tried by players first, then the best weapons you own for that mech</li>
+          <li data-i18n="h3">Upgrade planner: what improves the most for the days of grind it costs</li>
+          <li data-i18n="h4">Star an item to watch it for nerfs</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="img/hangar.png" width="1180" height="1100" loading="lazy" alt="My hangar with owned mechs and weapons, recommended lineup and recommended build"></div>
+    </div>
+  </section>
+
+  <section id="meta">
+    <div class="row flip reveal">
+      <div class="txt">
+        <span class="kicker" data-i18n="kMeta">Meta</span>
+        <h2 data-i18n="meTitle">Invest before the patch, not after.</h2>
+        <p class="sub" data-i18n="meSub">Every balance change in one log, a nerf risk for every mech and weapon and the counters to what keeps beating you. Forecasts are MechVault estimates, not official announcements.</p>
+        <ul>
+          <li data-i18n="me1">Nerf risk: low, medium or high, with the reason</li>
+          <li data-i18n="me2">Counters: your mechs first, then the best in the game</li>
+          <li data-i18n="me3">Patch log with what touches your hangar highlighted</li>
+          <li data-i18n="me4">Watched items: a warning when a patch changes them</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="img/meta.png" width="1180" height="1100" loading="lazy" alt="Meta page with watched items, nerf risk and counters"></div>
+    </div>
+  </section>
+
+  <section id="offers">
+    <div class="row reveal">
+      <div class="txt">
+        <span class="kicker" data-i18n="kOffers">Offer evaluator</span>
+        <h2 data-i18n="ofTitle">Is that offer worth your money?</h2>
+        <p class="sub" data-i18n="ofSub">For real-money offers, bundles and upgrade offers. Enter the price, what is inside and at how many stars: MechVault turns it into days of grind at your own pace.</p>
+        <ul>
+          <li data-i18n="of1">Stars matter: a 3★ item is worth less than the same item at 5★</li>
+          <li data-i18n="of2">Upgrade offers count only the difference from what you already own</li>
+          <li data-i18n="of3">Items you already have at that level are worth nothing</li>
+          <li data-i18n="of4">The decision stays yours: it shows the numbers, not a buy button</li>
+        </ul>
+      </div>
+      <div class="shot small"><img src="img/offer.png" width="820" height="555" loading="lazy" alt="Offer evaluator showing an offer's worth in days of grind"></div>
     </div>
   </section>
 
@@ -440,6 +494,13 @@ const I18N = {
   en: {},
   it: {
     title: "MechVault — pianificatore di risorse per Mech Arena",
+    nHangar: "Hangar", nMeta: "Meta", nOffers: "Offerte",
+    kHangar: "Il mio hangar", hTitle: "I tuoi mech, la tua prossima mossa.", hSub: "Del tutto facoltativo. Aggiungi i mech e le armi che hai, con stelle e livello se vuoi, e MechVault ti dice cosa schierare e cosa potenziare dopo.",
+    h1: "Formazione consigliata: i tuoi cinque mech più forti al loro grado", h2: "Prima le build provate dai giocatori, poi le armi migliori che hai per quel mech", h3: "Pianificatore: cosa migliora di più per i giorni di grind che costa", h4: "Metti la stella a un oggetto per tenerlo d'occhio per i nerf",
+    kMeta: "Meta", meTitle: "Investi prima della patch, non dopo.", meSub: "Ogni cambio di bilanciamento in un registro, il rischio nerf di ogni mech e arma e i counter a chi ti batte sempre. Le previsioni sono stime di MechVault, non annunci ufficiali.",
+    me1: "Rischio nerf: basso, medio o alto, con il motivo", me2: "Counter: prima i tuoi mech, poi i migliori del gioco", me3: "Registro patch con in evidenza ciò che tocca il tuo hangar", me4: "Oggetti osservati: un avviso quando una patch li cambia",
+    kOffers: "Valutatore offerte", ofTitle: "Quell'offerta vale i tuoi soldi?", ofSub: "Per offerte a soldi veri, pacchetti e offerte di potenziamento. Inserisci prezzo, contenuto e a quante stelle: MechVault lo trasforma in giorni di grind al tuo ritmo.",
+    of1: "Le stelle contano: un oggetto a 3★ vale meno dello stesso a 5★", of2: "Le offerte di potenziamento contano solo la differenza da ciò che hai già", of3: "Gli oggetti che hai già a quel livello valgono zero", of4: "La decisione resta tua: mostra i numeri, non un pulsante per comprare",
     nModules: "Moduli", nCalc: "Calcolatore", nCrate: "Crate Rush", nInstall: "Installazione", nVerify: "Verifica", download: "Scarica",
     h1: "Ogni credito pianificato. Nessuna A-coin spesa alla cieca.",
     lead: "MechVault legge i saldi dallo schermo, calcola il costo di ogni percorso di potenziamento, prevede quando raggiungi ogni obiettivo e ti dice, in numeri, se una Crate Rush vale anche un solo spin.",
@@ -501,6 +562,13 @@ const I18N = {
   },
   es: {
     title: "MechVault — planificador de recursos para Mech Arena",
+    nHangar: "Hangar", nMeta: "Meta", nOffers: "Ofertas",
+    kHangar: "Mi hangar", hTitle: "Tus mechs, tu próximo paso.", hSub: "Totalmente opcional. Añade los mechs y armas que tienes, con estrellas y nivel si quieres, y MechVault te dice qué sacar y qué mejorar después.",
+    h1: "Alineación recomendada: tus cinco mechs más fuertes en su rango", h2: "Primero las builds probadas por jugadores, luego las mejores armas que tienes para ese mech", h3: "Planificador: qué mejora más por los días de grind que cuesta", h4: "Marca un objeto con la estrella para vigilar los nerfs",
+    kMeta: "Meta", meTitle: "Invierte antes del parche, no después.", meSub: "Cada cambio de balance en un registro, el riesgo de nerf de cada mech y arma y los counters de lo que siempre te gana. Las previsiones son estimaciones de MechVault, no anuncios oficiales.",
+    me1: "Riesgo de nerf: bajo, medio o alto, con el motivo", me2: "Counters: primero tus mechs, luego los mejores del juego", me3: "Registro de parches con lo que afecta a tu hangar resaltado", me4: "Objetos vigilados: un aviso cuando un parche los cambia",
+    kOffers: "Evaluador de ofertas", ofTitle: "¿Vale esa oferta tu dinero?", ofSub: "Para ofertas con dinero real, packs y ofertas de mejora. Introduce el precio, el contenido y a cuántas estrellas: MechVault lo convierte en días de grind a tu ritmo.",
+    of1: "Las estrellas cuentan: un objeto a 3★ vale menos que el mismo a 5★", of2: "Las ofertas de mejora solo cuentan la diferencia con lo que ya tienes", of3: "Los objetos que ya tienes a ese nivel valen cero", of4: "La decisión es tuya: muestra los números, no un botón de compra",
     nModules: "Módulos", nCalc: "Calculadora", nCrate: "Crate Rush", nInstall: "Instalación", nVerify: "Verificar", download: "Descargar",
     h1: "Cada crédito planificado. Ninguna A-coin gastada a ciegas.",
     lead: "MechVault lee tus saldos de la pantalla, calcula el coste de cada ruta de mejora, prevé cuándo alcanzas cada objetivo y te dice, con números, si una Crate Rush vale una sola tirada.",

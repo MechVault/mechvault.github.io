@@ -1,28 +1,28 @@
 {
-    "version":  "1.2.1",
-    "sha256":  "3d65973f5daa96c591f427798112dba1550cae292e958a8552d2db2b4706abe4",
-    "date":  "2026-12-07",
-    "url":  "https://mechvault.github.io/MechVault.zip",
-    "platforms":  {
-                      "linux-x64":  {
-                                        "version":  "2.1.0",
-                                        "url":  "https://github.com/MechVault/mechvault.github.io/releases/download/app-v2.1.0/MechVault-linux-x64.tar.gz",
-                                        "sha256":  "3dbd74f4e9b988ae2da28f9b11f5841cdc2044a88c2700ca73857a4f60ec8aa8"
-                                    },
-                      "osx-arm64":  {
-                                        "version":  "2.1.0",
-                                        "url":  "https://github.com/MechVault/mechvault.github.io/releases/download/app-v2.1.0/MechVault-osx-arm64.zip",
-                                        "sha256":  "7b4ed608bd3ab0e19b9e3ba3ca29a32311e39ac0c77cbcaa5cd7819aa2c27a08"
-                                    },
-                      "osx-x64":  {
-                                      "version":  "2.1.0",
-                                      "url":  "https://github.com/MechVault/mechvault.github.io/releases/download/app-v2.1.0/MechVault-osx-x64.zip",
-                                      "sha256":  "df18b8f91efe43deebde65a91ba82ab03a52f7d59f252659a3a4b17bbed9bd02"
-                                  },
-                      "win-x64":  {
-                                      "version":  "2.1.0",
-                                      "url":  "https://github.com/MechVault/mechvault.github.io/releases/download/app-v2.1.0/MechVault-win-x64.zip",
-                                      "sha256":  "81b8145620260d9b19616b5224cccf3729048855eb7e5e3a3664626f7614836c"
-                                  }
-                  }
+    "version": "1.2.1",
+    "sha256": "3d65973f5daa96c591f427798112dba1550cae292e958a8552d2db2b4706abe4",
+    "date": "2026-12-07",
+    "url": "https://mechvault.github.io/MechVault.zip",
+    "platforms": {
+        "linux-x64": {
+            "version": "2.1.1",
+            "url": "https://github.com/MechVault/mechvault.github.io/releases/download/app-v2.1.1/MechVault-linux-x64.tar.gz",
+            "sha256": "098c8d7163ee7de846ca5dec7811f0c38f8127658fd8f927c9d8c8aeb63cdf84"
+        },
+        "osx-arm64": {
+            "version": "2.1.1",
+            "url": "https://github.com/MechVault/mechvault.github.io/releases/download/app-v2.1.1/MechVault-osx-arm64.zip",
+            "sha256": "ab394d4378acd738ac88ae2254ce166bf5098a70f3cb539454a82976a83a1d72"
+        },
+        "osx-x64": {
+            "version": "2.1.1",
+            "url": "https://github.com/MechVault/mechvault.github.io/releases/download/app-v2.1.1/MechVault-osx-x64.zip",
+            "sha256": "a5619e5c755fe3f9c49f47f1fcae1fa29604de1d3278bee05dc697dbf2734fad"
+        },
+        "win-x64": {
+            "version": "2.1.1",
+            "url": "https://github.com/MechVault/mechvault.github.io/releases/download/app-v2.1.1/MechVault-win-x64.zip",
+            "sha256": "fdcf5e27f44da6d435882941ba6a321747564fe1d2f550cfce59120f4fbba528"
+        }
+    }
 }
